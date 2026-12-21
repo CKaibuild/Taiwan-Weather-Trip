@@ -1,0 +1,879 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Bookmark,
+  Check,
+  ChevronDown,
+  CloudDrizzle,
+  CloudRain,
+  CloudSun,
+  MapPin,
+  Plus,
+  RotateCcw,
+  Shuffle,
+  Sun,
+  X,
+} from 'lucide-react';
+import {
+  CITIES,
+  TAIWAN_SPOTS,
+  getWeatherGuidance,
+  type CityId,
+  type SpotItem,
+} from './data/taiwanSpots';
+import { AddCustomSpotModal } from './components/AddCustomSpotModal';
+import { FeaturedSpotlight } from './components/FeaturedSpotlight';
+import { ItineraryDrawer } from './components/ItineraryDrawer';
+import { SpotCard } from './components/SpotCard';
+import { SpotDetailModal } from './components/SpotDetailModal';
+
+const STORAGE_KEY = 'sunny-rainy-taiwan-saved-spots-v1';
+const CUSTOM_SPOTS_STORAGE_KEY = 'sunny-rainy-taiwan-custom-spots-v1';
+
+function loadSavedSpotIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadCustomSpots(): SpotItem[] {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_SPOTS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is SpotItem =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof item.id === 'string' &&
+          typeof item.name === 'string' &&
+          typeof item.cityId === 'string' &&
+          (item.mode === 'outdoor' || item.mode === 'indoor')
+      )
+      .map((item) => ({ ...item, isCustom: true }));
+  } catch {
+    return [];
+  }
+}
+
+export default function App() {
+  const [selectedCityId, setSelectedCityId] = useState<CityId>('taipei');
+  const [rainChance, setRainChance] = useState<number>(30);
+  const [featuredSpotId, setFeaturedSpotId] = useState<string | null>(null);
+  const [isDrawing, setIsDrawing] = useState<boolean>(false);
+  const [activeDetailSpot, setActiveDetailSpot] = useState<SpotItem | null>(null);
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
+  const [savedSpotIds, setSavedSpotIds] = useState<string[]>(() => loadSavedSpotIds());
+  const [customSpots, setCustomSpots] = useState<SpotItem[]>(() => loadCustomSpots());
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [deletedSpotBackup, setDeletedSpotBackup] = useState<{
+    spot: SpotItem;
+    wasSaved: boolean;
+  } | null>(null);
+  const [drawNonce, setDrawNonce] = useState<number>(0);
+
+  const drawTimerRef = useRef<number | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+  const spotlightSectionRef = useRef<HTMLDivElement | null>(null);
+
+  const isRainyMode = rainChance >= 50;
+  const activeMode = isRainyMode ? 'indoor' : 'outdoor';
+
+  const allSpots = useMemo(
+    () => [...customSpots, ...TAIWAN_SPOTS],
+    [customSpots]
+  );
+
+  const currentCity = useMemo(
+    () => CITIES.find((c) => c.id === selectedCityId) ?? CITIES[0],
+    [selectedCityId]
+  );
+
+  const visibleSpots = useMemo(
+    () =>
+      allSpots.filter(
+        (spot) => spot.cityId === selectedCityId && spot.mode === activeMode
+      ),
+    [allSpots, selectedCityId, activeMode]
+  );
+
+  const featuredSpot = useMemo(
+    () => visibleSpots.find((spot) => spot.id === featuredSpotId) ?? null,
+    [visibleSpots, featuredSpotId]
+  );
+
+  const savedSpots = useMemo(() => {
+    const byId = new Map(allSpots.map((spot) => [spot.id, spot]));
+    return savedSpotIds
+      .map((id) => byId.get(id))
+      .filter((spot): spot is SpotItem => Boolean(spot));
+  }, [allSpots, savedSpotIds]);
+
+  const spotBreakdownByCity = useMemo(() => {
+    const counts = new Map<CityId, { outdoor: number; indoor: number }>();
+    for (const spot of allSpots) {
+      const entry = counts.get(spot.cityId) ?? { outdoor: 0, indoor: 0 };
+      if (spot.mode === 'outdoor') {
+        entry.outdoor += 1;
+      } else {
+        entry.indoor += 1;
+      }
+      counts.set(spot.cityId, entry);
+    }
+    return counts;
+  }, [allSpots]);
+
+  const guidance = useMemo(() => getWeatherGuidance(rainChance), [rainChance]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedSpotIds));
+    } catch {
+      // Ignore storage quota errors in restricted preview contexts
+    }
+  }, [savedSpotIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CUSTOM_SPOTS_STORAGE_KEY,
+        JSON.stringify(customSpots)
+      );
+    } catch {
+      // Ignore storage quota errors in restricted preview contexts
+    }
+  }, [customSpots]);
+
+  useEffect(() => {
+    const hasOverlay = isAddModalOpen || isDrawerOpen || activeDetailSpot !== null;
+    if (!hasOverlay) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isAddModalOpen, isDrawerOpen, activeDetailSpot]);
+
+  useEffect(() => {
+    if (drawNonce === 0 || !featuredSpot) return;
+    spotlightSectionRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+    });
+  }, [drawNonce, featuredSpot]);
+
+  useEffect(() => {
+    return () => {
+      if (drawTimerRef.current !== null) {
+        window.clearTimeout(drawTimerRef.current);
+      }
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCityChange = (nextCityId: CityId) => {
+    setSelectedCityId(nextCityId);
+    setFeaturedSpotId(null);
+  };
+
+  const handleRainChanceChange = (nextValue: number) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(nextValue)));
+    const prevRainy = rainChance >= 50;
+    const nextRainy = clamped >= 50;
+    setRainChance(clamped);
+    if (prevRainy !== nextRainy) {
+      setFeaturedSpotId(null);
+    }
+  };
+
+  const handleDrawRandomSpot = () => {
+    if (visibleSpots.length === 0) return;
+
+    if (drawTimerRef.current !== null) {
+      window.clearTimeout(drawTimerRef.current);
+    }
+
+    setIsDrawing(true);
+
+    const candidates =
+      visibleSpots.length > 1
+        ? visibleSpots.filter((spot) => spot.id !== featuredSpotId)
+        : visibleSpots;
+    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+
+    drawTimerRef.current = window.setTimeout(() => {
+      setFeaturedSpotId(picked.id);
+      setIsDrawing(false);
+      setDrawNonce((prev) => prev + 1);
+    }, 160);
+  };
+
+  const handleToggleSave = (spot: SpotItem) => {
+    setSavedSpotIds((prev) =>
+      prev.includes(spot.id)
+        ? prev.filter((id) => id !== spot.id)
+        : [...prev, spot.id]
+    );
+  };
+
+  const handleRemoveSavedSpot = (spotId: string) => {
+    setSavedSpotIds((prev) => prev.filter((id) => id !== spotId));
+  };
+
+  const handleClearSavedSpots = () => {
+    setSavedSpotIds([]);
+  };
+
+  const showNotice = (message: string, durationMs = 5000) => {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    setStatusNotice(message);
+    noticeTimerRef.current = window.setTimeout(() => {
+      setStatusNotice(null);
+      setDeletedSpotBackup(null);
+    }, durationMs);
+  };
+
+  const handleAddCustomSpot = (newSpot: SpotItem, alsoSaveToItinerary: boolean) => {
+    setDeletedSpotBackup(null);
+    setCustomSpots((prev) => [newSpot, ...prev]);
+
+    if (alsoSaveToItinerary) {
+      setSavedSpotIds((prev) =>
+        prev.includes(newSpot.id) ? prev : [...prev, newSpot.id]
+      );
+    }
+
+    if (newSpot.cityId !== selectedCityId) {
+      setSelectedCityId(newSpot.cityId);
+      setFeaturedSpotId(null);
+    }
+
+    if (newSpot.mode === 'indoor' && rainChance < 50) {
+      setRainChance(65);
+      setFeaturedSpotId(null);
+    } else if (newSpot.mode === 'outdoor' && rainChance >= 50) {
+      setRainChance(25);
+      setFeaturedSpotId(null);
+    }
+
+    showNotice(
+      `已加入私房景點「${newSpot.name}」至${newSpot.cityName}${
+        newSpot.mode === 'indoor' ? '雨天室內備案' : '晴天戶外景點'
+      }。`
+    );
+  };
+
+  const handleDeleteCustomSpot = (spotId: string) => {
+    const target = customSpots.find((spot) => spot.id === spotId);
+    if (!target) return;
+    const wasSaved = savedSpotIds.includes(spotId);
+    setDeletedSpotBackup({ spot: target, wasSaved });
+    setCustomSpots((prev) => prev.filter((spot) => spot.id !== spotId));
+    setSavedSpotIds((prev) => prev.filter((id) => id !== spotId));
+    if (featuredSpotId === spotId) {
+      setFeaturedSpotId(null);
+    }
+    showNotice(`已移除私房景點「${target.name}」。`, 6500);
+  };
+
+  const handleUndoDeleteCustomSpot = () => {
+    if (!deletedSpotBackup) return;
+    const { spot, wasSaved } = deletedSpotBackup;
+    setCustomSpots((prev) =>
+      prev.some((item) => item.id === spot.id) ? prev : [spot, ...prev]
+    );
+    if (wasSaved) {
+      setSavedSpotIds((prev) =>
+        prev.includes(spot.id) ? prev : [...prev, spot.id]
+      );
+    }
+    setDeletedSpotBackup(null);
+    showNotice(`已復原私房景點「${spot.name}」。`, 3500);
+  };
+
+  const renderWeatherIcon = (sizeClass = 'h-4 w-4') => {
+    if (rainChance >= 80) {
+      return <CloudRain className={`${sizeClass} text-[#2563EB]`} aria-hidden="true" />;
+    }
+    if (rainChance >= 50) {
+      return <CloudDrizzle className={`${sizeClass} text-[#3B5B8C]`} aria-hidden="true" />;
+    }
+    if (rainChance >= 25) {
+      return <CloudSun className={`${sizeClass} text-[#0F766E]`} aria-hidden="true" />;
+    }
+    return <Sun className={`${sizeClass} text-amber-500`} aria-hidden="true" />;
+  };
+
+  const accentColorHex = isRainyMode ? '#3B5B8C' : '#0F766E';
+  const sliderTrackBackground = `linear-gradient(to right, ${accentColorHex} 0%, ${accentColorHex} ${rainChance}%, #E2E8F0 ${rainChance}%, #E2E8F0 100%)`;
+
+  return (
+    <div
+      className={`min-h-screen text-slate-900 transition-colors duration-300 ${
+        isRainyMode
+          ? 'bg-gradient-to-b from-[#E9EEF6]/70 via-[#F4F6FA] to-[#F4F6FA]'
+          : 'bg-gradient-to-b from-[#FEF6E7]/65 via-[#F7FAF9] to-[#F7FAF9]'
+      }`}
+    >
+      {/* Three-Zone Top Bar Contract */}
+      <header
+        className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors duration-300 ${
+          isRainyMode
+            ? 'border-slate-200/80 bg-[#F4F6FA]/90'
+            : 'border-slate-200/75 bg-[#F7FAF9]/90'
+        }`}
+      >
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-8 px-4 sm:h-16 sm:px-6 lg:px-8">
+          <a
+            href="#planner"
+            className="font-serif text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+          >
+            晴雨台灣
+          </a>
+
+          <nav
+            aria-label="主導覽"
+            className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex"
+          >
+            <a
+              href="#planner"
+              className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
+            >
+              天氣設定
+            </a>
+            <a
+              href="#spots"
+              className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
+            >
+              景點推薦
+            </a>
+            <a
+              href="#tips"
+              className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
+            >
+              打包建議
+            </a>
+            <a
+              href="#cities"
+              className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
+            >
+              六都速覽
+            </a>
+          </nav>
+
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsDrawerOpen(true)}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 sm:px-4"
+            >
+              <Bookmark className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <span>
+                今日行程
+                {savedSpots.length > 0 && (
+                  <span className="ml-1 font-mono tabular-nums text-slate-500">
+                    ({savedSpots.length})
+                  </span>
+                )}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8">
+        {/* Hero & Interactive Weather Control Panel */}
+        <section id="planner" className="scroll-mt-20 sm:scroll-mt-24">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 text-xs font-medium tracking-wide text-slate-500">
+              {renderWeatherIcon('h-3.5 w-3.5')}
+              <span>台灣六都旅遊規劃 · 晴雨自動切換指南</span>
+            </p>
+            <h1 className="mt-2.5 font-serif text-[clamp(1.75rem,3.6vw,3rem)] font-bold leading-[1.22] tracking-tight text-slate-900 [text-wrap:balance] sm:mt-3">
+              看天氣，挑一趟剛剛好的台灣小旅行
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base">
+              選擇目的地並滑動今日降雨機率。低於 50% 展開晴天戶外風景，達 50% 以上立即切換雨天室內備案，還能一鍵抽出今日主打景點。
+            </p>
+          </div>
+
+          <div
+            className={`mt-6 rounded-2xl border bg-white p-5 transition-colors duration-300 sm:mt-8 sm:p-8 ${
+              isRainyMode ? 'border-[#3B5B8C]/20' : 'border-[#0F766E]/20'
+            }`}
+          >
+            <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end">
+              {/* Control 1: Six Municipalities Dropdown */}
+              <div className="lg:col-span-4">
+                <label
+                  htmlFor="city-select"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  台灣六都縣市
+                </label>
+                <div className="relative mt-2">
+                  <select
+                    id="city-select"
+                    value={selectedCityId}
+                    onChange={(e) => handleCityChange(e.target.value as CityId)}
+                    className="min-h-[48px] w-full appearance-none rounded-xl border border-slate-200 bg-[#F8FAFB] py-3 pr-11 pl-4 text-base font-medium text-slate-900 transition-colors hover:border-slate-300 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
+                  >
+                    {CITIES.map((city) => (
+                      <option key={city.id} value={city.id}>
+                        {city.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute top-1/2 right-3.5 h-5 w-5 -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                  {currentCity.shortNote}
+                </p>
+              </div>
+
+              {/* Control 2: Rainfall Probability Slider (0-100%) */}
+              <div className="lg:col-span-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="rain-slider"
+                    className="text-sm font-semibold text-slate-800"
+                  >
+                    降雨機率
+                  </label>
+                  <div className="flex items-center gap-2">
+                    {renderWeatherIcon('h-4 w-4')}
+                    <span
+                      className={`text-xs font-semibold ${
+                        isRainyMode ? 'text-[#3B5B8C]' : 'text-[#0F766E]'
+                      }`}
+                    >
+                      {isRainyMode ? '雨天室內備案' : '晴天戶外景點'}
+                    </span>
+                    <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+                      {rainChance}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="relative mt-4 pb-1 pt-1">
+                  {/* 50% Switch Threshold Tick */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-1/2 h-4 w-px -translate-x-1/2 bg-slate-300"
+                  />
+                  <input
+                    id="rain-slider"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={rainChance}
+                    onChange={(e) => handleRainChanceChange(Number(e.target.value))}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={rainChance}
+                    aria-valuetext={`降雨機率 ${rainChance}%，目前顯示${
+                      isRainyMode ? '雨天室內備案景點' : '戶外景點'
+                    }`}
+                    className="rain-slider relative z-10 block h-2.5 w-full sm:h-2"
+                    style={{
+                      color: accentColorHex,
+                      background: sliderTrackBackground,
+                      borderRadius: '9999px',
+                    }}
+                  />
+                </div>
+
+                <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+                  <button
+                    type="button"
+                    onClick={() => handleRainChanceChange(0)}
+                    className={`inline-flex min-h-[38px] items-center gap-1 rounded-lg px-1.5 py-1 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                      rainChance === 0
+                        ? 'font-semibold text-[#0F766E]'
+                        : 'hover:text-slate-900'
+                    }`}
+                  >
+                    <Sun className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                    <span>0% 晴朗</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRainChanceChange(50)}
+                    className={`inline-flex min-h-[38px] items-center rounded-lg px-2 py-1 font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8C] ${
+                      rainChance === 50
+                        ? 'font-semibold text-[#3B5B8C]'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    50% 切換線
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRainChanceChange(100)}
+                    className={`inline-flex min-h-[38px] items-center gap-1 rounded-lg px-1.5 py-1 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8C] ${
+                      rainChance === 100
+                        ? 'font-semibold text-[#3B5B8C]'
+                        : 'hover:text-slate-900'
+                    }`}
+                  >
+                    <CloudRain className="h-3.5 w-3.5 text-[#3B5B8C]" aria-hidden="true" />
+                    <span>100% 大雨</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Control 3: Random Featured Spot CTA */}
+              <div className="flex flex-col justify-end lg:col-span-3">
+                <button
+                  type="button"
+                  onClick={handleDrawRandomSpot}
+                  disabled={isDrawing}
+                  className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-70 ${
+                    isRainyMode
+                      ? 'bg-[#3B5B8C] hover:bg-[#2E4973] focus-visible:ring-[#3B5B8C]'
+                      : 'bg-[#0F766E] hover:bg-[#115E59] focus-visible:ring-[#0F766E]'
+                  }`}
+                >
+                  <Shuffle
+                    className={`h-4 w-4 ${isDrawing ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>隨機抽今日主打景點</span>
+                </button>
+                <p className="mt-2 text-center text-xs text-slate-500 lg:text-left">
+                  從目前 {currentCity.name}
+                  {isRainyMode ? '室內備案' : '戶外名單'}抽出一位主角
+                </p>
+              </div>
+            </div>
+
+            {/* Expressive Weather Status Summary Row */}
+            <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 ${
+                    isRainyMode ? 'bg-[#3B5B8C]/10' : 'bg-amber-50'
+                  }`}
+                >
+                  {renderWeatherIcon('h-5 w-5')}
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {guidance.statusLabel}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                    {guidance.subline}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Randomly Picked Daily Featured Spotlight */}
+        {featuredSpot && (
+          <div ref={spotlightSectionRef} className="mt-8 scroll-mt-20 sm:mt-10 sm:scroll-mt-24">
+            <FeaturedSpotlight
+              spot={featuredSpot}
+              isDrawing={isDrawing}
+              isSaved={savedSpotIds.includes(featuredSpot.id)}
+              rainChance={rainChance}
+              onDrawAgain={handleDrawRandomSpot}
+              onToggleSave={handleToggleSave}
+              onClose={() => setFeaturedSpotId(null)}
+            />
+          </div>
+        )}
+
+        {/* Main Attraction Cards Grid */}
+        <section id="spots" className="mt-10 scroll-mt-20 sm:mt-16 sm:scroll-mt-24">
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 md:flex-row md:items-end">
+            <div>
+              <p
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide ${
+                  isRainyMode ? 'text-[#3B5B8C]' : 'text-[#0F766E]'
+                }`}
+              >
+                {renderWeatherIcon('h-3.5 w-3.5')}
+                <span>
+                  {isRainyMode
+                    ? `降雨機率 ${rainChance}%（≥ 50%）· 已切換室內路線`
+                    : `降雨機率 ${rainChance}%（< 50%）· 推薦戶外行程`}
+                </span>
+              </p>
+              <h2 className="mt-1.5 font-serif text-2xl font-bold text-slate-900 sm:text-3xl">
+                {currentCity.name}・{isRainyMode ? '雨天室內備案' : '晴天戶外景點'}
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-600">{guidance.headline}</p>
+            </div>
+
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+              <div className="flex items-center justify-between gap-3 text-xs text-slate-500 sm:justify-end">
+                <span className="tabular-nums">共 {visibleSpots.length} 個精選景點</span>
+                <span className="hidden sm:inline" aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={() => handleRainChanceChange(isRainyMode ? 20 : 70)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-slate-950 hover:decoration-slate-500 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                >
+                  {isRainyMode ? (
+                    <>
+                      <Sun className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                      <span>改看晴天戶外版</span>
+                    </>
+                  ) : (
+                    <>
+                      <CloudRain className="h-3.5 w-3.5 text-[#3B5B8C]" aria-hidden="true" />
+                      <span>預覽雨天室內備案</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsAddModalOpen(true)}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 sm:min-h-[40px] sm:w-auto"
+              >
+                <Plus className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <span>新增私房景點</span>
+              </button>
+            </div>
+          </div>
+
+          {statusNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 sm:mt-6"
+            >
+              <div className="flex items-center gap-2">
+                <Check
+                  className={`h-4 w-4 shrink-0 ${
+                    isRainyMode ? 'text-[#3B5B8C]' : 'text-[#0F766E]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{statusNotice}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {deletedSpotBackup && (
+                  <button
+                    type="button"
+                    onClick={handleUndoDeleteCustomSpot}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>復原刪除</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusNotice(null);
+                    setDeletedSpotBackup(null);
+                  }}
+                  aria-label="關閉提示訊息"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:mt-8 sm:gap-6 md:grid-cols-3">
+            {visibleSpots.map((spot) => (
+              <SpotCard
+                key={spot.id}
+                spot={spot}
+                isFeatured={featuredSpotId === spot.id}
+                isSaved={savedSpotIds.includes(spot.id)}
+                onSelect={(item) => setActiveDetailSpot(item)}
+                onToggleSave={handleToggleSave}
+                onDeleteCustom={handleDeleteCustomSpot}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Weather-Adaptive Packing & Travel Tips */}
+        <section id="tips" className="mt-14 scroll-mt-20 border-t border-slate-200/80 pt-10 sm:mt-20 sm:scroll-mt-24 sm:pt-12">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                {renderWeatherIcon('h-3.5 w-3.5')}
+                <span>依降雨機率 {rainChance}% 即時整理</span>
+              </p>
+              <h2 className="mt-1 font-serif text-xl font-bold text-slate-900 sm:text-2xl">
+                今日打包與出行建議
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500">
+              滑動上方降雨機率滑桿即可同步更新建議內容
+            </p>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-8 sm:gap-8 md:grid-cols-3">
+            {guidance.tips.map((tip, idx) => (
+              <div key={tip.label} className="space-y-1.5 sm:space-y-2">
+                <p className="text-xs font-medium text-slate-400">
+                  <span className="font-mono tabular-nums">0{idx + 1}.</span> {tip.label}
+                </p>
+                <p className="text-sm leading-relaxed text-slate-700">
+                  {tip.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Quick Six-City Editorial Switcher */}
+        <section id="cities" className="mt-14 scroll-mt-20 border-t border-slate-200/80 pt-10 sm:mt-20 sm:scroll-mt-24 sm:pt-12">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-medium text-slate-500">快速切換目的地</p>
+              <h2 className="mt-1 font-serif text-xl font-bold text-slate-900 sm:text-2xl">
+                台灣六都晴雨指南速覽
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500">
+              點選任一城市立即切換上方清單
+            </p>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 divide-y divide-slate-200/70 border-y border-slate-200/70 md:grid-cols-2 md:divide-y-0">
+            {CITIES.map((city) => {
+              const isSelected = city.id === selectedCityId;
+              const counts = spotBreakdownByCity.get(city.id) ?? { outdoor: 3, indoor: 3 };
+              return (
+                <button
+                  key={city.id}
+                  type="button"
+                  onClick={() => {
+                    handleCityChange(city.id);
+                    document.getElementById('planner')?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    });
+                  }}
+                  className={`flex min-h-[72px] items-start justify-between gap-4 border-b border-slate-200/60 px-3 py-4 text-left transition-colors last:border-b-0 sm:px-4 md:[&:nth-last-child(-n+2)]:border-b-0 md:odd:border-r md:odd:pr-6 md:even:pl-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F766E] ${
+                    isSelected
+                      ? 'bg-white'
+                      : 'hover:bg-white/70'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <MapPin
+                        className={`h-4 w-4 shrink-0 ${
+                          isSelected
+                            ? isRainyMode
+                              ? 'text-[#3B5B8C]'
+                              : 'text-[#0F766E]'
+                            : 'text-slate-400'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="text-sm font-semibold text-slate-900">
+                        {city.name}
+                      </span>
+                      {isSelected && (
+                        <span
+                          className={`text-xs font-medium ${
+                            isRainyMode ? 'text-[#3B5B8C]' : 'text-[#0F766E]'
+                          }`}
+                        >
+                          目前檢視中
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 pl-6 text-xs leading-relaxed text-slate-500">
+                      {city.shortNote}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2 pt-0.5 text-xs tabular-nums text-slate-400">
+                    <span className="inline-flex items-center gap-1" title="戶外景點數">
+                      <Sun className="h-3 w-3 text-amber-500" aria-hidden="true" />
+                      {counts.outdoor}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1" title="室內備案數">
+                      <CloudRain className="h-3 w-3 text-[#3B5B8C]" aria-hidden="true" />
+                      {counts.indoor}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Footer */}
+      <footer className="border-t border-slate-200/80 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-serif text-sm font-bold text-slate-900">
+              晴雨台灣
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              降雨機率 50% 智慧晴雨切換 · 共收錄台灣六都{' '}
+              <span className="tabular-nums">{allSpots.length}</span> 個景點
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsDrawerOpen(true)}
+            className="min-h-[40px] font-medium text-slate-700 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 sm:min-h-0"
+          >
+            檢視已收藏行程（<span className="tabular-nums">{savedSpots.length}</span>）
+          </button>
+        </div>
+      </footer>
+
+      {/* Modals & Drawers */}
+      <AddCustomSpotModal
+        isOpen={isAddModalOpen}
+        defaultCityId={selectedCityId}
+        defaultMode={activeMode}
+        onClose={() => setIsAddModalOpen(false)}
+        onAddSpot={handleAddCustomSpot}
+      />
+
+      <SpotDetailModal
+        spot={activeDetailSpot}
+        isSaved={activeDetailSpot ? savedSpotIds.includes(activeDetailSpot.id) : false}
+        onClose={() => setActiveDetailSpot(null)}
+        onToggleSave={handleToggleSave}
+        onDeleteCustom={handleDeleteCustomSpot}
+      />
+
+      <ItineraryDrawer
+        isOpen={isDrawerOpen}
+        savedSpots={savedSpots}
+        onClose={() => setIsDrawerOpen(false)}
+        onRemoveSpot={handleRemoveSavedSpot}
+        onClearAll={handleClearSavedSpots}
+        onSelectSpot={(spot) => setActiveDetailSpot(spot)}
+      />
+    </div>
+  );
+}

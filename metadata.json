@@ -1,0 +1,6 @@
+{
+  "name": "晴雨台灣 — 看天氣挑行程",
+  "description": "台灣六都晴雨旅遊規劃網頁，依降雨機率自動切換戶外景點與雨天室內備案，支援隨機抽取今日主打景點與行程收藏。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
