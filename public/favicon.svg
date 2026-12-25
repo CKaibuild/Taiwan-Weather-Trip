@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="twt-bg" x1="12" y1="8" x2="116" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F766E" />
+      <stop offset="52%" stop-color="#1E5F7A" />
+      <stop offset="100%" stop-color="#35507D" />
+    </linearGradient>
+    <radialGradient id="twt-sun-glow" cx="90" cy="34" r="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="twt-sun" x1="78" y1="20" x2="102" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <linearGradient id="twt-mtn-back" x1="64" y1="54" x2="64" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="twt-mtn-front" x1="64" y1="62" x2="64" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02" />
+    </linearGradient>
+    <linearGradient id="twt-cloud" x1="22" y1="78" x2="68" y2="99" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.9" />
+    </linearGradient>
+    <clipPath id="twt-clip">
+      <rect x="4" y="4" width="120" height="120" rx="28" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#twt-clip)">
+    <!-- Squircle Base -->
+    <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#twt-bg)" />
+
+    <!-- Warm Sun + Halo -->
+    <circle cx="90" cy="34" r="26" fill="url(#twt-sun-glow)" />
+    <circle cx="90" cy="34" r="14" fill="url(#twt-sun)" />
+
+    <!-- Layered Taiwan Mountain Silhouette (smoothly fading into base) -->
+    <path d="M4 114 L46 60 Q50 55 54 60 L74 84 L88 67 Q92 62 96 67 L124 114 Z" fill="url(#twt-mtn-back)" />
+    <path d="M4 118 L40 70 Q44 65 48 70 L68 92 L85 73 Q89 68 93 73 L124 118 Z" fill="url(#twt-mtn-front)" />
+
+    <!-- Understated Translucent TWT Monogram Centered Cleanly -->
+    <text
+      x="64"
+      y="64"
+      text-anchor="middle"
+      fill="#FFFFFF"
+      fill-opacity="0.38"
+      font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif"
+      font-size="21"
+      font-weight="700"
+      letter-spacing="3.5"
+    >TWT</text>
+
+    <!-- Soft Cloud + 3 Delicate Raindrops (Lower Left) -->
+    <path
+      d="M28 97 H56 C61.2 97 65.4 93.1 65.4 88.1 C65.4 83.4 61.7 79.6 57 79.3 C55.5 74.3 50.8 70.8 45.2 70.8 C39 70.8 33.9 75.3 33.1 81.2 C28.5 81.7 24.8 85.4 24.8 90 C24.8 94 26.2 97 28 97 Z"
+      fill="url(#twt-cloud)"
+    />
+    <path d="M34.5 103 L31.2 110" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
+    <path d="M45 103 L41.7 110" stroke="#93C5FD" stroke-width="3" stroke-linecap="round" />
+    <path d="M55.5 103 L52.2 110" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Subtle Ocean Wave (Lower Right) -->
+    <path d="M74 103 Q85 98 96 103 T112 103" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="2.6" stroke-linecap="round" fill="none" />
+  </g>
+
+  <rect x="5" y="5" width="118" height="118" rx="27" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2" />
+</svg>

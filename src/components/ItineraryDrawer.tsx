@@ -65,7 +65,7 @@ export function ItineraryDrawer({
   const handleCopyItinerary = async () => {
     if (savedSpots.length === 0) return;
     const text = [
-      '【晴雨台灣 — 我的今日旅遊清單】',
+      '【看天去旅行 — 我的今日旅遊清單】',
       ...savedSpots.map(
         (spot, idx) =>
           `${idx + 1}. ${spot.name}（${spot.cityName}${spot.district}｜${

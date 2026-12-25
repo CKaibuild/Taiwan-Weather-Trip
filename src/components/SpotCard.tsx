@@ -32,13 +32,13 @@ export function SpotCard({
   const accentText = isIndoor ? 'text-[#3B5B8C]' : 'text-[#0F766E]';
   const featuredRing = isFeatured
     ? isIndoor
-      ? 'border-[#3B5B8C] ring-1 ring-[#3B5B8C]/25'
-      : 'border-[#0F766E] ring-1 ring-[#0F766E]/25'
-    : 'border-slate-200/85 hover:border-slate-300';
+      ? 'border-[#3B5B8C] ring-2 ring-[#3B5B8C]/20 shadow-[0_14px_34px_-16px_rgba(59,91,140,0.28)]'
+      : 'border-[#0F766E] ring-2 ring-[#0F766E]/20 shadow-[0_14px_34px_-16px_rgba(15,118,110,0.28)]'
+    : 'border-slate-200/80 shadow-[0_4px_16px_-10px_rgba(15,23,42,0.10)] hover:border-slate-300/90 hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(15,23,42,0.18)]';
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 ${featuredRing}`}
+      className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${featuredRing}`}
     >
       <button
         type="button"
@@ -52,8 +52,11 @@ export function SpotCard({
           title={spot.name}
           mode={spot.mode}
           className="h-full w-full"
-          imgClassName="group-hover:scale-[1.03]"
+          imgClassName="group-hover:scale-[1.04]"
         />
+        <span className="pointer-events-none absolute top-2.5 right-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 shadow-xs backdrop-blur-sm">
+          {spot.category}
+        </span>
       </button>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">

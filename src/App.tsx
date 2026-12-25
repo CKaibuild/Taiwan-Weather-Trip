@@ -8,6 +8,7 @@ import {
   CloudDrizzle,
   CloudRain,
   CloudSun,
+  Download,
   MapPin,
   Plus,
   RefreshCw,
@@ -15,6 +16,7 @@ import {
   Shuffle,
   Sun,
   Thermometer,
+  WifiOff,
   X,
 } from 'lucide-react';
 import {
@@ -35,9 +37,16 @@ import {
   getCityForecastPeriod,
   type WeatherDataset,
 } from './utils/weather';
+import {
+  isIosDevice,
+  isStandaloneDisplayMode,
+  type BeforeInstallPromptEvent,
+} from './utils/pwa';
 import { AddCustomSpotModal } from './components/AddCustomSpotModal';
+import { BrandLogo } from './components/BrandLogo';
 import { FeaturedSpotlight } from './components/FeaturedSpotlight';
 import { ItineraryDrawer } from './components/ItineraryDrawer';
+import { PwaInstallModal } from './components/PwaInstallModal';
 import { SpotCard } from './components/SpotCard';
 import { SpotDetailModal } from './components/SpotDetailModal';
 
@@ -94,6 +103,15 @@ export default function App() {
   const [activeDetailSpot, setActiveDetailSpot] = useState<SpotItem | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
+  const [deferredInstallPrompt, setDeferredInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [isStandalone, setIsStandalone] = useState<boolean>(() =>
+    isStandaloneDisplayMode()
+  );
+  const [isOffline, setIsOffline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
   const [savedSpotIds, setSavedSpotIds] = useState<string[]>(() => loadSavedSpotIds());
   const [customSpots, setCustomSpots] = useState<SpotItem[]>(() => loadCustomSpots());
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -280,14 +298,53 @@ export default function App() {
   }, [customSpots]);
 
   useEffect(() => {
-    const hasOverlay = isAddModalOpen || isDrawerOpen || activeDetailSpot !== null;
+    const hasOverlay =
+      isAddModalOpen ||
+      isDrawerOpen ||
+      isInstallModalOpen ||
+      activeDetailSpot !== null;
     if (!hasOverlay) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prevOverflow;
     };
-  }, [isAddModalOpen, isDrawerOpen, activeDetailSpot]);
+  }, [isAddModalOpen, isDrawerOpen, isInstallModalOpen, activeDetailSpot]);
+
+  useEffect(() => {
+    const themeMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]'
+    );
+    if (themeMeta) {
+      themeMeta.content = isRainyMode ? '#3B5B8C' : '#0F766E';
+    }
+  }, [isRainyMode]);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setDeferredInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setDeferredInstallPrompt(null);
+      setIsStandalone(true);
+      setIsInstallModalOpen(false);
+    };
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   useEffect(() => {
     if (drawNonce === 0 || !featuredSpot) return;
@@ -361,6 +418,22 @@ export default function App() {
     isManualOverrideRef.current = false;
     setIsManualOverride(false);
     setWeatherReloadKey((prev) => prev + 1);
+  };
+
+  const handleInstallAppClick = async () => {
+    if (deferredInstallPrompt) {
+      try {
+        await deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          setDeferredInstallPrompt(null);
+        }
+      } catch {
+        setIsInstallModalOpen(true);
+      }
+      return;
+    }
+    setIsInstallModalOpen(true);
   };
 
   const handleDrawRandomSpot = () => {
@@ -500,29 +573,49 @@ export default function App() {
 
   const accentColorHex = isRainyMode ? '#3B5B8C' : '#0F766E';
   const sliderTrackBackground = `linear-gradient(to right, ${accentColorHex} 0%, ${accentColorHex} ${rainChance}%, #E2E8F0 ${rainChance}%, #E2E8F0 100%)`;
+  const isIos = useMemo(() => isIosDevice(), []);
 
   return (
     <div
-      className={`min-h-screen text-slate-900 transition-colors duration-300 ${
+      className={`relative min-h-screen overflow-x-clip text-slate-900 transition-colors duration-500 ${
         isRainyMode
-          ? 'bg-gradient-to-b from-[#E9EEF6]/70 via-[#F4F6FA] to-[#F4F6FA]'
-          : 'bg-gradient-to-b from-[#FEF6E7]/65 via-[#F7FAF9] to-[#F7FAF9]'
+          ? 'bg-gradient-to-b from-[#E5ECF7] via-[#F4F6FA] to-[#F4F6FA]'
+          : 'bg-gradient-to-b from-[#FDF4E2] via-[#F6FAF9] to-[#F6FAF9]'
       }`}
     >
+      {/* Subtle Ambient Atmospheric Glow & Editorial Micro-Dot Backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[440px] overflow-hidden"
+      >
+        <div className="bg-editorial-dots absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)]" />
+        <div
+          className={`absolute -top-24 right-[-8%] h-80 w-80 rounded-full blur-3xl transition-colors duration-700 sm:h-[420px] sm:w-[420px] ${
+            isRainyMode ? 'bg-[#3B5B8C]/18' : 'bg-amber-300/25'
+          }`}
+        />
+        <div
+          className={`absolute top-12 left-[-10%] h-72 w-72 rounded-full blur-3xl transition-colors duration-700 sm:h-96 sm:w-96 ${
+            isRainyMode ? 'bg-sky-300/20' : 'bg-[#0F766E]/14'
+          }`}
+        />
+      </div>
+
       {/* Three-Zone Top Bar Contract */}
       <header
-        className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors duration-300 ${
+        className={`safe-pt sticky top-0 z-30 border-b backdrop-blur-lg transition-colors duration-300 ${
           isRainyMode
-            ? 'border-slate-200/80 bg-[#F4F6FA]/90'
-            : 'border-slate-200/75 bg-[#F7FAF9]/90'
+            ? 'border-slate-200/80 bg-[#F4F6FA]/85 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)]'
+            : 'border-slate-200/75 bg-[#F6FAF9]/85 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.10)]'
         }`}
       >
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-8 px-4 sm:h-16 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:gap-8 sm:px-6 lg:px-8">
           <a
             href="#planner"
-            className="font-serif text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+            aria-label="看天去旅行首頁"
+            className="rounded-xl transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 shrink-0"
           >
-            晴雨台灣
+            <BrandLogo isRainyMode={isRainyMode} size="md" showSubtitle />
           </a>
 
           <nav
@@ -555,11 +648,26 @@ export default function App() {
             </a>
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {!isStandalone && (
+              <button
+                type="button"
+                onClick={handleInstallAppClick}
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:px-3.5 sm:text-sm ${
+                  isRainyMode
+                    ? 'border-[#3B5B8C]/25 bg-[#3B5B8C]/8 text-[#2E4973] hover:bg-[#3B5B8C]/14 focus-visible:ring-[#3B5B8C]'
+                    : 'border-[#0F766E]/25 bg-[#0F766E]/8 text-[#0F766E] hover:bg-[#0F766E]/14 focus-visible:ring-[#0F766E]'
+                }`}
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>安裝 App</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setIsDrawerOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 sm:px-4"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 sm:px-4 sm:text-sm"
             >
               <Bookmark className="h-4 w-4 text-slate-500" aria-hidden="true" />
               <span>
@@ -575,15 +683,27 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8">
+      {isOffline && (
+        <div
+          role="status"
+          className="relative z-20 border-b border-amber-200/80 bg-amber-50/95 px-4 py-2 text-center text-xs font-medium text-amber-900"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <WifiOff className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+            <span>目前為離線模式 · 正在使用已快取的天氣與景點資料</span>
+          </span>
+        </div>
+      )}
+
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-7 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8">
         {/* Hero & Interactive Weather Control Panel */}
         <section id="planner" className="scroll-mt-20 sm:scroll-mt-24">
           <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 text-xs font-medium tracking-wide text-slate-500">
+            <p className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1 text-xs font-medium tracking-wide text-slate-600 shadow-2xs backdrop-blur-xs">
               {renderWeatherIcon('h-3.5 w-3.5')}
               <span>全台灣 22 縣市旅遊規劃 · 晴雨自動切換指南</span>
             </p>
-            <h1 className="mt-2.5 font-serif text-[clamp(1.75rem,3.6vw,3rem)] font-bold leading-[1.22] tracking-tight text-slate-900 [text-wrap:balance] sm:mt-3">
+            <h1 className="mt-3.5 font-serif text-[clamp(1.85rem,3.8vw,3.1rem)] font-bold leading-[1.2] tracking-tight text-slate-900 [text-wrap:balance] sm:mt-4">
               看天氣，挑一趟剛剛好的台灣小旅行
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base">
@@ -592,10 +712,19 @@ export default function App() {
           </div>
 
           <div
-            className={`mt-6 rounded-2xl border bg-white p-5 transition-colors duration-300 sm:mt-8 sm:p-8 ${
+            className={`mt-6 overflow-hidden rounded-3xl border bg-white/95 shadow-[0_16px_44px_-22px_rgba(15,23,42,0.16)] backdrop-blur-sm transition-colors duration-300 sm:mt-8 ${
               isRainyMode ? 'border-[#3B5B8C]/20' : 'border-[#0F766E]/20'
             }`}
           >
+            <div
+              aria-hidden="true"
+              className={`h-1 w-full transition-colors duration-500 ${
+                isRainyMode
+                  ? 'bg-gradient-to-r from-[#3B5B8C] via-[#5A7EB2] to-[#93C5FD]'
+                  : 'bg-gradient-to-r from-[#0F766E] via-[#14B8A6] to-[#F59E0B]'
+              }`}
+            />
+            <div className="p-5 sm:p-8">
             <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end">
               {/* Control 1: 22 Counties/Cities Grouped Dropdown */}
               <div className="lg:col-span-4">
@@ -925,6 +1054,7 @@ export default function App() {
                   </button>
                 </div>
               ) : null}
+            </div>
             </div>
           </div>
         </section>
@@ -1285,30 +1415,45 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-slate-200/80 bg-white">
+      <footer className="safe-pb relative z-10 border-t border-slate-200/80 bg-white/90 backdrop-blur-xs">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-serif text-sm font-bold text-slate-900">
-              晴雨台灣
-            </span>
-            <span aria-hidden="true">·</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <BrandLogo isRainyMode={isRainyMode} size="sm" />
+            <span aria-hidden="true" className="text-slate-300">·</span>
             <span>
               降雨機率 50% 智慧晴雨切換 · 共收錄全台 22 縣市{' '}
               <span className="tabular-nums">{allSpots.length}</span> 個景點
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsDrawerOpen(true)}
-            className="min-h-[40px] font-medium text-slate-700 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 sm:min-h-0"
-          >
-            檢視已收藏行程（<span className="tabular-nums">{savedSpots.length}</span>）
-          </button>
+          <div className="flex items-center gap-4">
+            {!isStandalone && (
+              <button
+                type="button"
+                onClick={handleInstallAppClick}
+                className="min-h-[40px] font-medium text-slate-600 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 sm:min-h-0"
+              >
+                加入手機主畫面
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsDrawerOpen(true)}
+              className="min-h-[40px] font-medium text-slate-700 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 sm:min-h-0"
+            >
+              檢視已收藏行程（<span className="tabular-nums">{savedSpots.length}</span>）
+            </button>
+          </div>
         </div>
       </footer>
 
       {/* Modals & Drawers */}
+      <PwaInstallModal
+        isOpen={isInstallModalOpen}
+        isIos={isIos}
+        isRainyMode={isRainyMode}
+        onClose={() => setIsInstallModalOpen(false)}
+      />
       <AddCustomSpotModal
         isOpen={isAddModalOpen}
         defaultCityId={selectedCityId}

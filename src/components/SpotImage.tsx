@@ -56,9 +56,15 @@ export function SpotImage({
         className={`h-full w-full object-cover transition-transform duration-300 ease-out ${imgClassName}`}
       />
       {showIllustrationBadge && (
-        <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-slate-900/45 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white/90 backdrop-blur-[2px]">
-          情境示意圖
-        </span>
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/35 via-slate-950/10 to-transparent"
+          />
+          <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-slate-900/45 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white/95 backdrop-blur-[3px]">
+            情境示意圖
+          </span>
+        </>
       )}
     </div>
   );

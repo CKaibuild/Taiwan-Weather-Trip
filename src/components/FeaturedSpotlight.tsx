@@ -41,10 +41,18 @@ export function FeaturedSpotlight({
     <section
       aria-live="polite"
       aria-label="今日隨機主打景點"
-      className={`overflow-hidden rounded-2xl border bg-white transition-opacity duration-200 ${
+      className={`animate-fade-slide-up overflow-hidden rounded-3xl border bg-white shadow-[0_18px_46px_-22px_rgba(15,23,42,0.18)] transition-opacity duration-200 ${
         isIndoor ? 'border-[#3B5B8C]/30' : 'border-[#0F766E]/30'
       } ${isDrawing ? 'opacity-65' : 'opacity-100'}`}
     >
+      <div
+        aria-hidden="true"
+        className={`h-1 w-full ${
+          isIndoor
+            ? 'bg-gradient-to-r from-[#3B5B8C] via-[#5A7EB2] to-[#93C5FD]'
+            : 'bg-gradient-to-r from-[#0F766E] via-[#14B8A6] to-[#F59E0B]'
+        }`}
+      />
       <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
         <div className="relative aspect-[16/10] sm:aspect-[4/3] lg:col-span-5 lg:aspect-auto lg:h-full">
           <SpotImage

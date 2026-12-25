@@ -1,0 +1,34 @@
+{
+  "id": "./",
+  "name": "看天去旅行 — Taiwan Weather Trip",
+  "short_name": "看天去旅行",
+  "description": "全台灣 22 縣市即時晴雨旅遊規劃，串接中央氣象署 36 小時預報，自動切換晴天戶外景點與雨天室內備案。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "zh-Hant",
+  "background_color": "#F7FAF9",
+  "theme_color": "#0F766E",
+  "categories": ["travel", "weather", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
