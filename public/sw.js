@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'twt-pwa-v4';
+const CACHE_VERSION = 'twt-pwa-v5';
 const CORE_PRECACHE_URLS = [
   './',
   './index.html',

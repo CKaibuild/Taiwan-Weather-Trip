@@ -47,10 +47,17 @@ import {
   type WeatherDatasetV2,
 } from './utils/weather';
 import {
+  detectInAppBrowser,
   isIosDevice,
   isStandaloneDisplayMode,
   type BeforeInstallPromptEvent,
 } from './utils/pwa';
+import {
+  createDefaultMultiDayState,
+  loadMultiDayState,
+  saveMultiDayState,
+  type MultiDayTripState,
+} from './utils/multiDayTrip';
 import { AddCustomSpotModal } from './components/AddCustomSpotModal';
 import { BrandLogo } from './components/BrandLogo';
 import { DayTripPlanner } from './components/DayTripPlanner';
@@ -58,11 +65,12 @@ import { FeaturedSpotlight } from './components/FeaturedSpotlight';
 import { FoodExplorer } from './components/FoodExplorer';
 import { ForecastTimeline } from './components/ForecastTimeline';
 import { ItineraryDrawer } from './components/ItineraryDrawer';
+import { MultiDayPlanner } from './components/MultiDayPlanner';
 import { PwaInstallModal } from './components/PwaInstallModal';
 import { SpotCard } from './components/SpotCard';
 import { SpotDetailModal } from './components/SpotDetailModal';
 
-type ExploreTab = 'spots' | 'foods' | 'day-trip';
+type ExploreTab = 'spots' | 'foods' | 'day-trip' | 'multi-day';
 
 const STORAGE_KEY = 'sunny-rainy-taiwan-saved-spots-v1';
 const CUSTOM_SPOTS_STORAGE_KEY = 'sunny-rainy-taiwan-custom-spots-v1';
@@ -132,8 +140,12 @@ export default function App() {
   const [isOffline, setIsOffline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false
   );
+  const [isInAppBannerDismissed, setIsInAppBannerDismissed] = useState<boolean>(false);
   const [savedSpotIds, setSavedSpotIds] = useState<string[]>(() => loadSavedSpotIds());
   const [customSpots, setCustomSpots] = useState<SpotItem[]>(() => loadCustomSpots());
+  const [multiDayState, setMultiDayState] = useState<MultiDayTripState>(
+    () => loadMultiDayState() ?? createDefaultMultiDayState('taichung')
+  );
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [deletedSpotBackup, setDeletedSpotBackup] = useState<{
     spot: SpotItem;
@@ -365,6 +377,10 @@ export default function App() {
       // Ignore storage quota errors in restricted preview contexts
     }
   }, [customSpots]);
+
+  useEffect(() => {
+    saveMultiDayState(multiDayState);
+  }, [multiDayState]);
 
   useEffect(() => {
     const hasOverlay =
@@ -703,6 +719,7 @@ export default function App() {
   const accentColorHex = isRainyMode ? '#3B5B8C' : '#0F766E';
   const sliderTrackBackground = `linear-gradient(to right, ${accentColorHex} 0%, ${accentColorHex} ${rainChance}%, #E2E8F0 ${rainChance}%, #E2E8F0 100%)`;
   const isIos = useMemo(() => isIosDevice(), []);
+  const inAppBrowser = useMemo(() => detectInAppBrowser(), []);
 
   return (
     <div
@@ -779,6 +796,13 @@ export default function App() {
               一日遊排程
             </a>
             <a
+              href="#explore-tabs"
+              onClick={() => setActiveTab('multi-day')}
+              className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
+            >
+              多日跨區遊
+            </a>
+            <a
               href="#cities"
               className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
             >
@@ -820,6 +844,33 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      {inAppBrowser.isInApp && !isInAppBannerDismissed && (
+        <div
+          role="status"
+          className="relative z-20 border-b border-amber-200/90 bg-amber-50/95 px-4 py-2.5 text-xs font-medium text-amber-950"
+        >
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+            <div className="flex items-start gap-2 sm:items-center">
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 sm:mt-0"
+                aria-hidden="true"
+              />
+              <span className="leading-relaxed">
+                偵測到 {inAppBrowser.appName} 內建瀏覽器：建議改用 Safari / Chrome 開啟，以確保行程存檔與匯出功能正常。
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsInAppBannerDismissed(true)}
+              aria-label="關閉瀏覽器建議提示"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-amber-700 transition-colors hover:bg-amber-200/60 hover:text-amber-950"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {isOffline && (
         <div
@@ -1173,7 +1224,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Primary Feature Switcher: 景點探索 | 美食推薦 | 一日遊排程 */}
+        {/* Primary Feature Switcher: 景點探索 | 美食推薦 | 一日遊排程 | 多日跨區遊 */}
         <div
           id="explore-tabs"
           className="mt-8 scroll-mt-20 sm:mt-12 sm:scroll-mt-24"
@@ -1181,13 +1232,14 @@ export default function App() {
           <div
             role="tablist"
             aria-label="切換探索模式"
-            className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.18)] backdrop-blur-xs sm:inline-grid sm:w-auto"
+            className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.18)] backdrop-blur-xs sm:inline-grid sm:w-auto sm:grid-cols-4"
           >
             {(
               [
                 { id: 'spots' as const, label: '景點探索', icon: 'spots' as const },
                 { id: 'foods' as const, label: '美食推薦', icon: 'foods' as const },
                 { id: 'day-trip' as const, label: '一日遊排程', icon: 'day-trip' as const },
+                { id: 'multi-day' as const, label: '多日跨區遊', icon: 'multi-day' as const },
               ] as const
             ).map((tab) => {
               const isTabActive = activeTab === tab.id;
@@ -1198,7 +1250,7 @@ export default function App() {
                   role="tab"
                   aria-selected={isTabActive}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all whitespace-nowrap sm:px-5 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                  className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all whitespace-nowrap sm:px-5 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
                     isTabActive
                       ? isRainyMode
                         ? 'bg-[#3B5B8C] text-white shadow-xs focus-visible:ring-[#3B5B8C]'
@@ -1210,8 +1262,10 @@ export default function App() {
                     <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
                   ) : tab.icon === 'foods' ? (
                     <Utensils className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  ) : (
+                  ) : tab.icon === 'day-trip' ? (
                     <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                   )}
                   <span>{tab.label}</span>
                 </button>
@@ -1425,6 +1479,30 @@ export default function App() {
               foods={foodsData}
               fallbackRainChance={rainChance}
               isRainyMode={isRainyMode}
+            />
+          </div>
+        )}
+
+        {/* Tab 4: Multi-Day Cross-City Planner + Backup */}
+        {activeTab === 'multi-day' && (
+          <div className="mt-6 sm:mt-8">
+            <MultiDayPlanner
+              state={multiDayState}
+              weatherData={weatherData}
+              spots={allSpots}
+              foods={foodsData}
+              savedSpotIds={savedSpotIds}
+              fallbackRainChance={rainChance}
+              isRainyMode={isRainyMode}
+              onChangeState={setMultiDayState}
+              onImportBackup={(nextTrip, importedSavedSpotIds) => {
+                setMultiDayState(nextTrip);
+                if (importedSavedSpotIds.length > 0) {
+                  setSavedSpotIds((prev) =>
+                    Array.from(new Set([...prev, ...importedSavedSpotIds]))
+                  );
+                }
+              }}
             />
           </div>
         )}
