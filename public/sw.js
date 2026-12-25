@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'twt-pwa-v3';
+const CACHE_VERSION = 'twt-pwa-v4';
 const CORE_PRECACHE_URLS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const CORE_PRECACHE_URLS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './foods.json',
 ];
 
 self.addEventListener('install', (event) => {
@@ -37,7 +38,8 @@ function isDataJsonRequest(url) {
   return (
     url.pathname.endsWith('/weather_v2.json') ||
     url.pathname.endsWith('/weather.json') ||
-    url.pathname.endsWith('/spots.json')
+    url.pathname.endsWith('/spots.json') ||
+    url.pathname.endsWith('/foods.json')
   );
 }
 
