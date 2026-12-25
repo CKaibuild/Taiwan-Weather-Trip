@@ -16,6 +16,41 @@ export function isStandaloneDisplayMode(): boolean {
   return Boolean(standaloneMedia || iosStandalone);
 }
 
+export interface InAppBrowserInfo {
+  isInApp: boolean;
+  appName: string | null;
+}
+
+/**
+ * Detect common social app embedded webviews (LINE, Facebook, Instagram, WeChat)
+ * where localStorage persistence and file downloads can be restricted.
+ */
+export function detectInAppBrowser(userAgent?: string): InAppBrowserInfo {
+  const ua =
+    typeof userAgent === 'string'
+      ? userAgent
+      : typeof navigator !== 'undefined'
+        ? navigator.userAgent || ''
+        : '';
+
+  if (!ua) {
+    return { isInApp: false, appName: null };
+  }
+  if (/\bLine\b/i.test(ua)) {
+    return { isInApp: true, appName: 'LINE' };
+  }
+  if (/Instagram/i.test(ua)) {
+    return { isInApp: true, appName: 'Instagram' };
+  }
+  if (/\bFBAN\b|\bFBAV\b|\bFB_IAB\b/i.test(ua)) {
+    return { isInApp: true, appName: 'Facebook' };
+  }
+  if (/MicroMessenger/i.test(ua)) {
+    return { isInApp: true, appName: 'WeChat' };
+  }
+  return { isInApp: false, appName: null };
+}
+
 export function isIosDevice(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent || '';

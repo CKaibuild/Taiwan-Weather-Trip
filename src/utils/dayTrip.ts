@@ -1,9 +1,5 @@
 import type { CityId, SpotItem } from '../data/taiwanSpots';
-import {
-  buildGoogleMapsSearchUrl,
-  type FoodItem,
-  type FoodWeatherType,
-} from './foods';
+import type { FoodItem, FoodWeatherType } from './foods';
 import {
   estimatePopFromWx,
   formatShortDate,
@@ -495,42 +491,47 @@ export function pickNextCandidate(
   return candidates[0] ?? null;
 }
 
+const SLOT_SHORT_LABELS: Record<DayTripSlotKey, string> = {
+  morning: '上午',
+  lunch: '午餐',
+  afternoon: '下午',
+  dinner: '晚餐',
+};
+
 /**
- * Format the 4-stop itinerary into a shareable Traditional Chinese text block
- * ready for one-click clipboard copy.
+ * Format the 4-stop itinerary into a clean, LINE-friendly Traditional Chinese
+ * plain-text summary with zero verbose URLs.
  */
 export function formatDayTripShareText(plan: DayTripPlan): string {
   const dateLabel = plan.date
     ? `${formatShortDate(plan.date)}（${plan.weekday}）`
     : '精選一日遊';
+
+  const pops = plan.stops.map((s) => s.weather.pop ?? s.weather.effectivePop);
+  const maxPop = pops.length > 0 ? Math.max(...pops) : 0;
+  const representativeWx = plan.stops[0]?.weather.wx || '多雲';
+  const weatherModeTag = maxPop >= 50 ? '雨備優先' : maxPop < 30 ? '晴朗戶外' : '晴雨彈性';
+
   const lines: string[] = [
-    `【看天去旅行｜${plan.cityName} ${dateLabel} 晴雨一日遊】`,
+    `【晴雨台灣｜${plan.cityName} ${dateLabel} 一日遊】`,
+    `天氣摘要：${representativeWx}｜最高降雨機率 ${maxPop}%（${weatherModeTag}）`,
     '',
   ];
 
-  plan.stops.forEach((stop, index) => {
-    const popText =
-      stop.weather.pop !== null
-        ? `降雨 ${stop.weather.pop}%`
-        : `降雨推估 ${stop.weather.effectivePop}%`;
-    lines.push(
-      `${index + 1}. ${stop.timeRange} ${stop.title}（${stop.weather.wx}・${stop.weather.tempDisplay}・${popText}）`
-    );
+  for (const stop of plan.stops) {
+    const shortSlot = SLOT_SHORT_LABELS[stop.key];
     if (stop.entry) {
-      const typeTag = stop.entry.weatherType === 'indoor' ? '室內' : '戶外';
+      const districtPart = stop.entry.district ? `（${stop.entry.district}）` : '';
+      const modeTag = stop.entry.weatherType === 'indoor' ? '室內' : '戶外';
       lines.push(
-        `   ▸ ${stop.entry.name}（${stop.entry.district}｜${stop.entry.category}｜${typeTag}）`
+        `・${shortSlot} ${stop.timeRange}：${stop.entry.name}${districtPart}｜${modeTag}`
       );
-      if (stop.entry.description) {
-        lines.push(`   ${stop.entry.description}`);
-      }
-      lines.push(`   地圖：${buildGoogleMapsSearchUrl(stop.entry.mapQuery)}`);
     } else {
-      lines.push('   ▸ 尚未安排項目');
+      lines.push(`・${shortSlot} ${stop.timeRange}：尚未安排`);
     }
-    lines.push('');
-  });
+  }
 
-  lines.push('— 由 晴雨台灣 v2.0 依中央氣象署預報智慧排程');
+  lines.push('');
+  lines.push('— 晴雨台灣 v2.0 依氣象預報智慧排程');
   return lines.join('\n').trim();
 }
