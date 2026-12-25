@@ -31,11 +31,16 @@ import { fetchSpotsDataset } from './utils/spots';
 import {
   fetchWeatherDataset,
   findCityWeather,
-  formatForecastPeriod,
-  formatPeriodTabLabel,
+  findWeekendDayIndices,
+  formatActiveForecastLabel,
   formatUpdatedAt,
-  getCityForecastPeriod,
-  type WeatherDataset,
+  getActiveForecastSnapshot,
+  getDefaultPeriodPart,
+  getDefaultSlotIndex,
+  getRecommendationTier,
+  sortSpotsForSlot,
+  type PeriodPart,
+  type WeatherDatasetV2,
 } from './utils/weather';
 import {
   isIosDevice,
@@ -45,6 +50,7 @@ import {
 import { AddCustomSpotModal } from './components/AddCustomSpotModal';
 import { BrandLogo } from './components/BrandLogo';
 import { FeaturedSpotlight } from './components/FeaturedSpotlight';
+import { ForecastTimeline } from './components/ForecastTimeline';
 import { ItineraryDrawer } from './components/ItineraryDrawer';
 import { PwaInstallModal } from './components/PwaInstallModal';
 import { SpotCard } from './components/SpotCard';
@@ -93,9 +99,11 @@ export default function App() {
   const [spotsData, setSpotsData] = useState<SpotItem[]>([]);
   const [spotsStatus, setSpotsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [spotsReloadKey, setSpotsReloadKey] = useState<number>(0);
-  const [weatherData, setWeatherData] = useState<WeatherDataset | null>(null);
+  const [weatherData, setWeatherData] = useState<WeatherDatasetV2 | null>(null);
   const [weatherStatus, setWeatherStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [selectedPeriodIndex, setSelectedPeriodIndex] = useState<number>(0);
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(0);
+  const [selectedSlotIndex, setSelectedSlotIndex] = useState<number>(0);
+  const [selectedPeriodPart, setSelectedPeriodPart] = useState<PeriodPart>('day');
   const [isManualOverride, setIsManualOverride] = useState<boolean>(false);
   const [weatherReloadKey, setWeatherReloadKey] = useState<number>(0);
   const [featuredSpotId, setFeaturedSpotId] = useState<string | null>(null);
@@ -125,14 +133,19 @@ export default function App() {
   const noticeTimerRef = useRef<number | null>(null);
   const spotlightSectionRef = useRef<HTMLDivElement | null>(null);
   const selectedCityIdRef = useRef<CityId>(selectedCityId);
-  const selectedPeriodIndexRef = useRef<number>(selectedPeriodIndex);
+  const selectedDayIndexRef = useRef<number>(selectedDayIndex);
+  const selectedSlotIndexRef = useRef<number>(selectedSlotIndex);
+  const selectedPeriodPartRef = useRef<PeriodPart>(selectedPeriodPart);
   const isManualOverrideRef = useRef<boolean>(isManualOverride);
 
   selectedCityIdRef.current = selectedCityId;
-  selectedPeriodIndexRef.current = selectedPeriodIndex;
+  selectedDayIndexRef.current = selectedDayIndex;
+  selectedSlotIndexRef.current = selectedSlotIndex;
+  selectedPeriodPartRef.current = selectedPeriodPart;
   isManualOverrideRef.current = isManualOverride;
 
-  const isRainyMode = rainChance >= 50;
+  const recommendationTier = getRecommendationTier(rainChance);
+  const isRainyMode = recommendationTier === 'rainy';
   const activeMode = isRainyMode ? 'indoor' : 'outdoor';
 
   const allSpots = useMemo(
@@ -158,30 +171,40 @@ export default function App() {
     [weatherData, currentCity.name]
   );
 
-  const currentForecastPeriods = currentCityWeather?.periods ?? [];
-  const activePeriod = useMemo(
-    () => getCityForecastPeriod(currentCityWeather, selectedPeriodIndex),
-    [currentCityWeather, selectedPeriodIndex]
+  const currentDays = currentCityWeather?.days ?? [];
+  const weekendIndices = useMemo(
+    () => findWeekendDayIndices(currentDays),
+    [currentDays]
   );
 
-  const hasLiveWeather = weatherStatus === 'ready' && activePeriod !== null;
-  const rawUpdatedAt = currentCityWeather?.updatedAt || weatherData?.updatedAt || '';
+  const activeSnapshot = useMemo(
+    () =>
+      getActiveForecastSnapshot(
+        currentCityWeather,
+        selectedDayIndex,
+        selectedSlotIndex,
+        selectedPeriodPart
+      ),
+    [currentCityWeather, selectedDayIndex, selectedSlotIndex, selectedPeriodPart]
+  );
+
+  const hasLiveWeather = weatherStatus === 'ready' && activeSnapshot !== null;
+  const rawUpdatedAt = weatherData?.updatedAt || '';
   const formattedUpdatedAt = useMemo(
     () => formatUpdatedAt(rawUpdatedAt),
     [rawUpdatedAt]
   );
   const formattedForecastPeriod = useMemo(
-    () => formatForecastPeriod(activePeriod?.startTime, activePeriod?.endTime),
-    [activePeriod?.startTime, activePeriod?.endTime]
+    () => formatActiveForecastLabel(activeSnapshot),
+    [activeSnapshot]
   );
 
-  const visibleSpots = useMemo(
-    () =>
-      allSpots.filter(
-        (spot) => spot.cityId === selectedCityId && spot.mode === activeMode
-      ),
-    [allSpots, selectedCityId, activeMode]
-  );
+  const visibleSpots = useMemo(() => {
+    const filtered = allSpots.filter(
+      (spot) => spot.cityId === selectedCityId && spot.mode === activeMode
+    );
+    return sortSpotsForSlot(filtered, activeSnapshot?.timeOfDay ?? 'day');
+  }, [allSpots, selectedCityId, activeMode, activeSnapshot?.timeOfDay]);
 
   const featuredSpot = useMemo(
     () => visibleSpots.find((spot) => spot.id === featuredSpotId) ?? null,
@@ -253,12 +276,14 @@ export default function App() {
           const activeCity =
             CITIES.find((c) => c.id === selectedCityIdRef.current) ?? CITIES[0];
           const liveWeather = findCityWeather(dataset, activeCity.name);
-          const period = getCityForecastPeriod(
+          const snapshot = getActiveForecastSnapshot(
             liveWeather,
-            selectedPeriodIndexRef.current
+            selectedDayIndexRef.current,
+            selectedSlotIndexRef.current,
+            selectedPeriodPartRef.current
           );
-          if (period) {
-            setRainChance(period.pop);
+          if (snapshot) {
+            setRainChance(snapshot.effectivePop);
           }
         }
       })
@@ -365,30 +390,94 @@ export default function App() {
     };
   }, []);
 
-  const handleCityChange = (nextCityId: CityId) => {
-    const nextCity = CITIES.find((c) => c.id === nextCityId) ?? CITIES[0];
-    const liveWeather = findCityWeather(weatherData, nextCity.name);
-    const period = getCityForecastPeriod(liveWeather, selectedPeriodIndex);
-    setSelectedCityId(nextCityId);
-    setIsManualOverride(false);
-    setRainChance(period ? period.pop : nextCity.defaultRainChance);
-    setFeaturedSpotId(null);
-  };
-
-  const handlePeriodChange = (nextIndex: number) => {
-    const period = getCityForecastPeriod(currentCityWeather, nextIndex);
-    const safeIndex =
-      currentForecastPeriods.length > 0
-        ? Math.max(0, Math.min(nextIndex, currentForecastPeriods.length - 1))
-        : 0;
-    setSelectedPeriodIndex(safeIndex);
-    if (!period) return;
-    const prevRainy = rainChance >= 50;
-    const nextRainy = period.pop >= 50;
-    setRainChance(period.pop);
+  const syncRainFromSnapshot = (
+    nextPop: number,
+    prevRainValue = rainChance
+  ) => {
+    const prevRainy = prevRainValue >= 50;
+    const nextRainy = nextPop >= 50;
+    setRainChance(nextPop);
     setIsManualOverride(false);
     if (prevRainy !== nextRainy) {
       setFeaturedSpotId(null);
+    }
+  };
+
+  const handleCityChange = (nextCityId: CityId) => {
+    const nextCity = CITIES.find((c) => c.id === nextCityId) ?? CITIES[0];
+    const liveWeather = findCityWeather(weatherData, nextCity.name);
+    const snapshot = getActiveForecastSnapshot(
+      liveWeather,
+      selectedDayIndex,
+      selectedSlotIndex,
+      selectedPeriodPart
+    );
+    setSelectedCityId(nextCityId);
+    setIsManualOverride(false);
+    setRainChance(snapshot ? snapshot.effectivePop : nextCity.defaultRainChance);
+    setFeaturedSpotId(null);
+  };
+
+  const handleDayChange = (nextDayIndex: number) => {
+    if (currentDays.length === 0) return;
+    const safeDayIdx = Math.max(0, Math.min(nextDayIndex, currentDays.length - 1));
+    const targetDay = currentDays[safeDayIdx];
+    const nextSlotIdx = getDefaultSlotIndex(targetDay, safeDayIdx);
+    const nextPeriod = getDefaultPeriodPart(targetDay);
+
+    setSelectedDayIndex(safeDayIdx);
+    setSelectedSlotIndex(nextSlotIdx);
+    setSelectedPeriodPart(nextPeriod);
+
+    const snapshot = getActiveForecastSnapshot(
+      currentCityWeather,
+      safeDayIdx,
+      nextSlotIdx,
+      nextPeriod
+    );
+    if (snapshot) {
+      syncRainFromSnapshot(snapshot.effectivePop);
+    }
+  };
+
+  const handleSelectWeekend = () => {
+    const { saturdayIndex, sundayIndex } = weekendIndices;
+    if (saturdayIndex !== null) {
+      if (selectedDayIndex === saturdayIndex && sundayIndex !== null) {
+        handleDayChange(sundayIndex);
+        return;
+      }
+      handleDayChange(saturdayIndex);
+      return;
+    }
+    if (sundayIndex !== null) {
+      handleDayChange(sundayIndex);
+    }
+  };
+
+  const handleSlotChange = (nextSlotIndex: number) => {
+    setSelectedSlotIndex(nextSlotIndex);
+    const snapshot = getActiveForecastSnapshot(
+      currentCityWeather,
+      selectedDayIndex,
+      nextSlotIndex,
+      selectedPeriodPart
+    );
+    if (snapshot) {
+      syncRainFromSnapshot(snapshot.effectivePop);
+    }
+  };
+
+  const handlePeriodPartChange = (nextPart: PeriodPart) => {
+    setSelectedPeriodPart(nextPart);
+    const snapshot = getActiveForecastSnapshot(
+      currentCityWeather,
+      selectedDayIndex,
+      selectedSlotIndex,
+      nextPart
+    );
+    if (snapshot) {
+      syncRainFromSnapshot(snapshot.effectivePop);
     }
   };
 
@@ -404,14 +493,8 @@ export default function App() {
   };
 
   const handleResetToLiveWeather = () => {
-    if (!activePeriod) return;
-    const prevRainy = rainChance >= 50;
-    const nextRainy = activePeriod.pop >= 50;
-    setRainChance(activePeriod.pop);
-    setIsManualOverride(false);
-    if (prevRainy !== nextRainy) {
-      setFeaturedSpotId(null);
-    }
+    if (!activeSnapshot) return;
+    syncRainFromSnapshot(activeSnapshot.effectivePop);
   };
 
   const handleRetryWeatherFetch = () => {
@@ -497,17 +580,19 @@ export default function App() {
 
     const targetCity = CITIES.find((c) => c.id === newSpot.cityId) ?? currentCity;
     const targetLiveWeather = findCityWeather(weatherData, targetCity.name);
-    const targetPeriod = getCityForecastPeriod(
+    const targetSnapshot = getActiveForecastSnapshot(
       targetLiveWeather,
-      selectedPeriodIndex
+      selectedDayIndex,
+      selectedSlotIndex,
+      selectedPeriodPart
     );
     let nextRain = rainChance;
 
     if (newSpot.cityId !== selectedCityId) {
       setSelectedCityId(newSpot.cityId);
       setFeaturedSpotId(null);
-      nextRain = targetPeriod
-        ? targetPeriod.pop
+      nextRain = targetSnapshot
+        ? targetSnapshot.effectivePop
         : targetCity.defaultRainChance;
       setRainChance(nextRain);
       setIsManualOverride(false);
@@ -707,7 +792,7 @@ export default function App() {
               看天氣，挑一趟剛剛好的台灣小旅行
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base">
-              選擇目的地自動帶入中央氣象署即時預報，也可滑動降雨機率進行手動模擬。低於 50% 展開晴天戶外風景，達 50% 以上立即切換雨天室內備案。
+              選擇目的地自動帶入中央氣象署未來 7 天預報（近 3 天逐 3 小時精細時段＋第 4–7 天日夜趨勢），一鍵查看本週末天氣，依降雨機率智慧切換晴天戶外與雨天室內備案。
             </p>
           </div>
 
@@ -915,61 +1000,20 @@ export default function App() {
               </div>
             </div>
 
-            {/* 36-Hour 3-Period Forecast Switcher */}
-            {hasLiveWeather && currentForecastPeriods.length > 1 && (
-              <div className="mt-6 flex flex-col gap-2.5 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 shrink-0">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                  <span>未來 36 小時預報時段</span>
-                </div>
-                <div
-                  role="tablist"
-                  aria-label="選擇未來 36 小時預報時段"
-                  className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center"
-                >
-                  {currentForecastPeriods.map((period, idx) => {
-                    const safeSelected = Math.min(
-                      selectedPeriodIndex,
-                      currentForecastPeriods.length - 1
-                    );
-                    const isPeriodActive = idx === safeSelected;
-                    const periodRainy = period.pop >= 50;
-                    const label = formatPeriodTabLabel(
-                      period.startTime,
-                      period.endTime
-                    );
-                    return (
-                      <button
-                        key={`${period.startTime}-${idx}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={isPeriodActive}
-                        onClick={() => handlePeriodChange(idx)}
-                        className={`inline-flex min-h-[38px] items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
-                          isPeriodActive
-                            ? isRainyMode
-                              ? 'border-[#3B5B8C] bg-[#3B5B8C] text-white focus-visible:ring-[#3B5B8C]'
-                              : 'border-[#0F766E] bg-[#0F766E] text-white focus-visible:ring-[#0F766E]'
-                            : 'border-slate-200 bg-[#F8FAFB] text-slate-700 hover:border-slate-300 hover:bg-white focus-visible:ring-[#0F766E]'
-                        }`}
-                      >
-                        <span className="tabular-nums">{label}</span>
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
-                            isPeriodActive
-                              ? 'bg-white/20 text-white'
-                              : periodRainy
-                                ? 'bg-[#3B5B8C]/10 text-[#3B5B8C]'
-                                : 'bg-[#0F766E]/10 text-[#0F766E]'
-                          }`}
-                        >
-                          {period.pop}%
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+            {/* 7-Day Date Strip + Weekend Quick Select + Adaptive 3h/12h Slot Switcher */}
+            {hasLiveWeather && currentDays.length > 0 && (
+              <ForecastTimeline
+                days={currentDays}
+                selectedDayIndex={selectedDayIndex}
+                selectedSlotIndex={selectedSlotIndex}
+                selectedPeriodPart={selectedPeriodPart}
+                weekendIndices={weekendIndices}
+                isRainyMode={isRainyMode}
+                onSelectDay={handleDayChange}
+                onSelectWeekend={handleSelectWeekend}
+                onSelectSlot={handleSlotChange}
+                onSelectPeriodPart={handlePeriodPartChange}
+              />
             )}
 
             {/* Expressive Weather Status Summary Row */}
@@ -992,25 +1036,27 @@ export default function App() {
                 </div>
               </div>
 
-              {hasLiveWeather && activePeriod ? (
+              {hasLiveWeather && activeSnapshot ? (
                 <div className="flex flex-col gap-1.5 rounded-xl border border-slate-200/80 bg-[#F8FAFB] px-3.5 py-2.5 text-xs text-slate-700 lg:shrink-0">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <div className="flex items-center gap-1.5 font-semibold text-slate-900">
                       <span>{currentCity.name}</span>
                       <span className="text-slate-300" aria-hidden="true">·</span>
-                      <span>{activePeriod.wx}</span>
+                      <span>{activeSnapshot.wx}</span>
                     </div>
                     <div className="inline-flex items-center gap-1 font-mono font-medium tabular-nums text-slate-700">
                       <Thermometer className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                      <span>
-                        {activePeriod.minT}–{activePeriod.maxT}°C
-                      </span>
+                      <span>{activeSnapshot.tempDisplay}</span>
                     </div>
-                    {isManualOverride && (
-                      <span className="font-mono tabular-nums text-slate-500">
-                        即時預報 {activePeriod.pop}%
+                    {activeSnapshot.isPopEstimated ? (
+                      <span className="text-[11px] text-slate-500">
+                        降雨機率無資料（依天氣推估）
                       </span>
-                    )}
+                    ) : isManualOverride ? (
+                      <span className="font-mono tabular-nums text-slate-500">
+                        即時預報 {activeSnapshot.pop}%
+                      </span>
+                    ) : null}
                   </div>
                   {(formattedForecastPeriod || formattedUpdatedAt) && (
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
@@ -1079,16 +1125,27 @@ export default function App() {
           <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 md:flex-row md:items-end">
             <div>
               <p
-                className={`inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide ${
-                  isRainyMode ? 'text-[#3B5B8C]' : 'text-[#0F766E]'
+                className={`inline-flex flex-wrap items-center gap-1.5 text-xs font-semibold tracking-wide ${
+                  isRainyMode
+                    ? 'text-[#3B5B8C]'
+                    : recommendationTier === 'mixed'
+                      ? 'text-amber-700'
+                      : 'text-[#0F766E]'
                 }`}
               >
                 {renderWeatherIcon('h-3.5 w-3.5')}
                 <span>
-                  {isRainyMode
-                    ? `降雨機率 ${rainChance}%（≥ 50%）· 已切換室內路線`
-                    : `降雨機率 ${rainChance}%（< 50%）· 推薦戶外行程`}
+                  {recommendationTier === 'rainy'
+                    ? `降雨機率 ${rainChance}%（≥ 50%）· 優先顯示室內／雨備景點`
+                    : recommendationTier === 'sunny'
+                      ? `降雨機率 ${rainChance}%（< 30%）· 優先推薦戶外景點`
+                      : `降雨機率 ${rainChance}%（30–49%）· 戶外優先，建議備傘`}
                 </span>
+                {hasLiveWeather && activeSnapshot && (
+                  <span className="font-normal text-slate-400">
+                    · 依 {activeSnapshot.timeLabel} 時段排序
+                  </span>
+                )}
               </p>
               <h2 className="mt-1.5 font-serif text-2xl font-bold text-slate-900 sm:text-3xl">
                 {currentCity.name}・{isRainyMode ? '雨天室內備案' : '晴天戶外景點'}
@@ -1329,9 +1386,11 @@ export default function App() {
               const isSelected = city.id === selectedCityId;
               const counts = spotBreakdownByCity.get(city.id) ?? { outdoor: 0, indoor: 0 };
               const cityWeather = findCityWeather(weatherData, city.name);
-              const cityPeriod = getCityForecastPeriod(
+              const citySnapshot = getActiveForecastSnapshot(
                 cityWeather,
-                selectedPeriodIndex
+                selectedDayIndex,
+                selectedSlotIndex,
+                selectedPeriodPart
               );
               return (
                 <button
@@ -1378,20 +1437,24 @@ export default function App() {
                     <p className="mt-1 pl-6 text-xs leading-relaxed text-slate-500">
                       {city.shortNote}
                     </p>
-                    {cityPeriod && (
+                    {citySnapshot && (
                       <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-6 text-[11px] font-medium text-slate-600 tabular-nums">
-                        <span>{cityPeriod.wx}</span>
+                        <span>{citySnapshot.wx}</span>
                         <span className="text-slate-300" aria-hidden="true">·</span>
-                        <span className="font-mono">
-                          {cityPeriod.minT}–{cityPeriod.maxT}°C
-                        </span>
+                        <span className="font-mono">{citySnapshot.tempDisplay}</span>
                         <span className="text-slate-300" aria-hidden="true">·</span>
                         <span
                           className={
-                            cityPeriod.pop >= 50 ? 'text-[#3B5B8C]' : 'text-[#0F766E]'
+                            citySnapshot.pop === null
+                              ? 'text-slate-400'
+                              : citySnapshot.pop >= 50
+                                ? 'text-[#3B5B8C]'
+                                : 'text-[#0F766E]'
                           }
                         >
-                          降雨 {cityPeriod.pop}%
+                          {citySnapshot.pop !== null
+                            ? `降雨 ${citySnapshot.pop}%`
+                            : '降雨 —'}
                         </span>
                       </p>
                     )}

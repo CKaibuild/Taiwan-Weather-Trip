@@ -33,6 +33,16 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Clean horizontal scroll strip without visible scrollbar */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
