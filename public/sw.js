@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'twt-pwa-v2';
+const CACHE_VERSION = 'twt-pwa-v3';
 const CORE_PRECACHE_URLS = [
   './',
   './index.html',
@@ -35,6 +35,7 @@ self.addEventListener('activate', (event) => {
 
 function isDataJsonRequest(url) {
   return (
+    url.pathname.endsWith('/weather_v2.json') ||
     url.pathname.endsWith('/weather.json') ||
     url.pathname.endsWith('/spots.json')
   );
