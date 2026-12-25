@@ -1416,34 +1416,40 @@ export default function App() {
 
       {/* Quiet Footer */}
       <footer className="safe-pb relative z-10 border-t border-slate-200/80 bg-white/90 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <BrandLogo isRainyMode={isRainyMode} size="sm" />
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <span>
-              降雨機率 50% 智慧晴雨切換 · 共收錄全台 22 縣市{' '}
-              <span className="tabular-nums">{allSpots.length}</span> 個景點
-            </span>
-          </div>
+        <div className="mx-auto max-w-6xl px-4 py-8 text-xs text-slate-500 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <BrandLogo isRainyMode={isRainyMode} size="sm" />
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span>
+                降雨機率 50% 智慧晴雨切換 · 共收錄全台 22 縣市{' '}
+                <span className="tabular-nums">{allSpots.length}</span> 個景點
+              </span>
+            </div>
 
-          <div className="flex items-center gap-4">
-            {!isStandalone && (
+            <div className="flex items-center gap-4">
+              {!isStandalone && (
+                <button
+                  type="button"
+                  onClick={handleInstallAppClick}
+                  className="min-h-[40px] font-medium text-slate-600 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 sm:min-h-0"
+                >
+                  加入手機主畫面
+                </button>
+              )}
               <button
                 type="button"
-                onClick={handleInstallAppClick}
-                className="min-h-[40px] font-medium text-slate-600 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 sm:min-h-0"
+                onClick={() => setIsDrawerOpen(true)}
+                className="min-h-[40px] font-medium text-slate-700 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 sm:min-h-0"
               >
-                加入手機主畫面
+                檢視已收藏行程（<span className="tabular-nums">{savedSpots.length}</span>）
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setIsDrawerOpen(true)}
-              className="min-h-[40px] font-medium text-slate-700 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 sm:min-h-0"
-            >
-              檢視已收藏行程（<span className="tabular-nums">{savedSpots.length}</span>）
-            </button>
+            </div>
           </div>
+
+          <p className="mt-4 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+            晴雨台灣 v1.0｜氣象資料每 3 小時自動更新
+          </p>
         </div>
       </footer>
 
