@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CloudRain, Sun } from 'lucide-react';
 import type { WeatherMode } from '../data/taiwanSpots';
+import { resolveAssetUrl } from '../utils/spots';
 
 interface SpotImageProps {
   src: string;
@@ -9,6 +10,7 @@ interface SpotImageProps {
   mode: WeatherMode;
   className?: string;
   imgClassName?: string;
+  showIllustrationBadge?: boolean;
 }
 
 export function SpotImage({
@@ -18,6 +20,7 @@ export function SpotImage({
   mode,
   className = '',
   imgClassName = '',
+  showIllustrationBadge = true,
 }: SpotImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -43,15 +46,20 @@ export function SpotImage({
   }
 
   return (
-    <div className={`overflow-hidden bg-slate-100 ${className}`}>
+    <div className={`relative overflow-hidden bg-slate-100 ${className}`}>
       <img
-        src={src}
+        src={resolveAssetUrl(src)}
         alt={alt}
         referrerPolicy="no-referrer"
         loading="lazy"
         onError={() => setHasError(true)}
         className={`h-full w-full object-cover transition-transform duration-300 ease-out ${imgClassName}`}
       />
+      {showIllustrationBadge && (
+        <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-slate-900/45 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white/90 backdrop-blur-[2px]">
+          情境示意圖
+        </span>
+      )}
     </div>
   );
 }

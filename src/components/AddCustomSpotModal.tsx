@@ -2,11 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ChevronDown, CloudRain, Plus, Sun, X } from 'lucide-react';
 import {
   CITIES,
+  REGIONS,
   SPOT_IMAGES,
   type CityId,
   type SpotItem,
   type WeatherMode,
 } from '../data/taiwanSpots';
+import { resolveAssetUrl } from '../utils/spots';
 
 interface AddCustomSpotModalProps {
   isOpen: boolean;
@@ -228,7 +230,7 @@ export function AddCustomSpotModal({
                 htmlFor="custom-city-select"
                 className="block text-sm font-semibold text-slate-800"
               >
-                所屬縣市（六都）
+                所屬縣市（全台 22 縣市）
               </label>
               <div className="relative mt-2">
                 <select
@@ -237,10 +239,14 @@ export function AddCustomSpotModal({
                   onChange={(e) => setCityId(e.target.value as CityId)}
                   className="min-h-[44px] w-full appearance-none rounded-xl border border-slate-200 bg-[#F8FAFB] py-2.5 pr-10 pl-3.5 text-sm font-medium text-slate-900 transition-colors hover:border-slate-300 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
                 >
-                  {CITIES.map((city) => (
-                    <option key={city.id} value={city.id}>
-                      {city.name}
-                    </option>
+                  {REGIONS.map((region) => (
+                    <optgroup key={region.id} label={region.name}>
+                      {CITIES.filter((city) => city.region === region.id).map((city) => (
+                        <option key={city.id} value={city.id}>
+                          {city.name}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 <ChevronDown
@@ -477,7 +483,7 @@ export function AddCustomSpotModal({
                   >
                     <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100">
                       <img
-                        src={option.url}
+                        src={resolveAssetUrl(option.url)}
                         alt={option.alt}
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"

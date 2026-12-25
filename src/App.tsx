@@ -1,25 +1,40 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
   Bookmark,
   Check,
   ChevronDown,
+  Clock,
   CloudDrizzle,
   CloudRain,
   CloudSun,
   MapPin,
   Plus,
+  RefreshCw,
   RotateCcw,
   Shuffle,
   Sun,
+  Thermometer,
   X,
 } from 'lucide-react';
 import {
   CITIES,
-  TAIWAN_SPOTS,
+  REGIONS,
   getWeatherGuidance,
   type CityId,
+  type RegionId,
   type SpotItem,
 } from './data/taiwanSpots';
+import { fetchSpotsDataset } from './utils/spots';
+import {
+  fetchWeatherDataset,
+  findCityWeather,
+  formatForecastPeriod,
+  formatPeriodTabLabel,
+  formatUpdatedAt,
+  getCityForecastPeriod,
+  type WeatherDataset,
+} from './utils/weather';
 import { AddCustomSpotModal } from './components/AddCustomSpotModal';
 import { FeaturedSpotlight } from './components/FeaturedSpotlight';
 import { ItineraryDrawer } from './components/ItineraryDrawer';
@@ -64,7 +79,16 @@ function loadCustomSpots(): SpotItem[] {
 
 export default function App() {
   const [selectedCityId, setSelectedCityId] = useState<CityId>('taipei');
+  const [selectedRegionFilter, setSelectedRegionFilter] = useState<'all' | RegionId>('all');
   const [rainChance, setRainChance] = useState<number>(30);
+  const [spotsData, setSpotsData] = useState<SpotItem[]>([]);
+  const [spotsStatus, setSpotsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [spotsReloadKey, setSpotsReloadKey] = useState<number>(0);
+  const [weatherData, setWeatherData] = useState<WeatherDataset | null>(null);
+  const [weatherStatus, setWeatherStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [selectedPeriodIndex, setSelectedPeriodIndex] = useState<number>(0);
+  const [isManualOverride, setIsManualOverride] = useState<boolean>(false);
+  const [weatherReloadKey, setWeatherReloadKey] = useState<number>(0);
   const [featuredSpotId, setFeaturedSpotId] = useState<string | null>(null);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [activeDetailSpot, setActiveDetailSpot] = useState<SpotItem | null>(null);
@@ -82,18 +106,55 @@ export default function App() {
   const drawTimerRef = useRef<number | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
   const spotlightSectionRef = useRef<HTMLDivElement | null>(null);
+  const selectedCityIdRef = useRef<CityId>(selectedCityId);
+  const selectedPeriodIndexRef = useRef<number>(selectedPeriodIndex);
+  const isManualOverrideRef = useRef<boolean>(isManualOverride);
+
+  selectedCityIdRef.current = selectedCityId;
+  selectedPeriodIndexRef.current = selectedPeriodIndex;
+  isManualOverrideRef.current = isManualOverride;
 
   const isRainyMode = rainChance >= 50;
   const activeMode = isRainyMode ? 'indoor' : 'outdoor';
 
   const allSpots = useMemo(
-    () => [...customSpots, ...TAIWAN_SPOTS],
-    [customSpots]
+    () => [...customSpots, ...spotsData],
+    [customSpots, spotsData]
+  );
+
+  const filteredOverviewCities = useMemo(
+    () =>
+      selectedRegionFilter === 'all'
+        ? CITIES
+        : CITIES.filter((city) => city.region === selectedRegionFilter),
+    [selectedRegionFilter]
   );
 
   const currentCity = useMemo(
     () => CITIES.find((c) => c.id === selectedCityId) ?? CITIES[0],
     [selectedCityId]
+  );
+
+  const currentCityWeather = useMemo(
+    () => findCityWeather(weatherData, currentCity.name),
+    [weatherData, currentCity.name]
+  );
+
+  const currentForecastPeriods = currentCityWeather?.periods ?? [];
+  const activePeriod = useMemo(
+    () => getCityForecastPeriod(currentCityWeather, selectedPeriodIndex),
+    [currentCityWeather, selectedPeriodIndex]
+  );
+
+  const hasLiveWeather = weatherStatus === 'ready' && activePeriod !== null;
+  const rawUpdatedAt = currentCityWeather?.updatedAt || weatherData?.updatedAt || '';
+  const formattedUpdatedAt = useMemo(
+    () => formatUpdatedAt(rawUpdatedAt),
+    [rawUpdatedAt]
+  );
+  const formattedForecastPeriod = useMemo(
+    () => formatForecastPeriod(activePeriod?.startTime, activePeriod?.endTime),
+    [activePeriod?.startTime, activePeriod?.endTime]
   );
 
   const visibleSpots = useMemo(
@@ -131,6 +192,73 @@ export default function App() {
   }, [allSpots]);
 
   const guidance = useMemo(() => getWeatherGuidance(rainChance), [rainChance]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let isActive = true;
+
+    setSpotsStatus('loading');
+    fetchSpotsDataset(controller.signal)
+      .then((dataset) => {
+        if (!isActive) return;
+        setSpotsData(dataset.spots);
+        setSpotsStatus('ready');
+      })
+      .catch((error: unknown) => {
+        if (
+          !isActive ||
+          (error instanceof DOMException && error.name === 'AbortError')
+        ) {
+          return;
+        }
+        setSpotsStatus('error');
+      });
+
+    return () => {
+      isActive = false;
+      controller.abort();
+    };
+  }, [spotsReloadKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let isActive = true;
+
+    setWeatherStatus('loading');
+    fetchWeatherDataset(controller.signal)
+      .then((dataset) => {
+        if (!isActive) return;
+        setWeatherData(dataset);
+        setWeatherStatus('ready');
+
+        if (!isManualOverrideRef.current) {
+          const activeCity =
+            CITIES.find((c) => c.id === selectedCityIdRef.current) ?? CITIES[0];
+          const liveWeather = findCityWeather(dataset, activeCity.name);
+          const period = getCityForecastPeriod(
+            liveWeather,
+            selectedPeriodIndexRef.current
+          );
+          if (period) {
+            setRainChance(period.pop);
+          }
+        }
+      })
+      .catch((error: unknown) => {
+        if (
+          !isActive ||
+          (error instanceof DOMException && error.name === 'AbortError')
+        ) {
+          return;
+        }
+        setWeatherStatus('error');
+      });
+
+    return () => {
+      isActive = false;
+      controller.abort();
+    };
+  }, [weatherReloadKey]);
 
   useEffect(() => {
     try {
@@ -181,8 +309,30 @@ export default function App() {
   }, []);
 
   const handleCityChange = (nextCityId: CityId) => {
+    const nextCity = CITIES.find((c) => c.id === nextCityId) ?? CITIES[0];
+    const liveWeather = findCityWeather(weatherData, nextCity.name);
+    const period = getCityForecastPeriod(liveWeather, selectedPeriodIndex);
     setSelectedCityId(nextCityId);
+    setIsManualOverride(false);
+    setRainChance(period ? period.pop : nextCity.defaultRainChance);
     setFeaturedSpotId(null);
+  };
+
+  const handlePeriodChange = (nextIndex: number) => {
+    const period = getCityForecastPeriod(currentCityWeather, nextIndex);
+    const safeIndex =
+      currentForecastPeriods.length > 0
+        ? Math.max(0, Math.min(nextIndex, currentForecastPeriods.length - 1))
+        : 0;
+    setSelectedPeriodIndex(safeIndex);
+    if (!period) return;
+    const prevRainy = rainChance >= 50;
+    const nextRainy = period.pop >= 50;
+    setRainChance(period.pop);
+    setIsManualOverride(false);
+    if (prevRainy !== nextRainy) {
+      setFeaturedSpotId(null);
+    }
   };
 
   const handleRainChanceChange = (nextValue: number) => {
@@ -190,9 +340,27 @@ export default function App() {
     const prevRainy = rainChance >= 50;
     const nextRainy = clamped >= 50;
     setRainChance(clamped);
+    setIsManualOverride(true);
     if (prevRainy !== nextRainy) {
       setFeaturedSpotId(null);
     }
+  };
+
+  const handleResetToLiveWeather = () => {
+    if (!activePeriod) return;
+    const prevRainy = rainChance >= 50;
+    const nextRainy = activePeriod.pop >= 50;
+    setRainChance(activePeriod.pop);
+    setIsManualOverride(false);
+    if (prevRainy !== nextRainy) {
+      setFeaturedSpotId(null);
+    }
+  };
+
+  const handleRetryWeatherFetch = () => {
+    isManualOverrideRef.current = false;
+    setIsManualOverride(false);
+    setWeatherReloadKey((prev) => prev + 1);
   };
 
   const handleDrawRandomSpot = () => {
@@ -254,16 +422,31 @@ export default function App() {
       );
     }
 
+    const targetCity = CITIES.find((c) => c.id === newSpot.cityId) ?? currentCity;
+    const targetLiveWeather = findCityWeather(weatherData, targetCity.name);
+    const targetPeriod = getCityForecastPeriod(
+      targetLiveWeather,
+      selectedPeriodIndex
+    );
+    let nextRain = rainChance;
+
     if (newSpot.cityId !== selectedCityId) {
       setSelectedCityId(newSpot.cityId);
       setFeaturedSpotId(null);
+      nextRain = targetPeriod
+        ? targetPeriod.pop
+        : targetCity.defaultRainChance;
+      setRainChance(nextRain);
+      setIsManualOverride(false);
     }
 
-    if (newSpot.mode === 'indoor' && rainChance < 50) {
+    if (newSpot.mode === 'indoor' && nextRain < 50) {
       setRainChance(65);
+      setIsManualOverride(true);
       setFeaturedSpotId(null);
-    } else if (newSpot.mode === 'outdoor' && rainChance >= 50) {
+    } else if (newSpot.mode === 'outdoor' && nextRain >= 50) {
       setRainChance(25);
+      setIsManualOverride(true);
       setFeaturedSpotId(null);
     }
 
@@ -368,7 +551,7 @@ export default function App() {
               href="#cities"
               className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
             >
-              六都速覽
+              全台速覽
             </a>
           </nav>
 
@@ -398,13 +581,13 @@ export default function App() {
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 text-xs font-medium tracking-wide text-slate-500">
               {renderWeatherIcon('h-3.5 w-3.5')}
-              <span>台灣六都旅遊規劃 · 晴雨自動切換指南</span>
+              <span>全台灣 22 縣市旅遊規劃 · 晴雨自動切換指南</span>
             </p>
             <h1 className="mt-2.5 font-serif text-[clamp(1.75rem,3.6vw,3rem)] font-bold leading-[1.22] tracking-tight text-slate-900 [text-wrap:balance] sm:mt-3">
               看天氣，挑一趟剛剛好的台灣小旅行
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base">
-              選擇目的地並滑動今日降雨機率。低於 50% 展開晴天戶外風景，達 50% 以上立即切換雨天室內備案，還能一鍵抽出今日主打景點。
+              選擇目的地自動帶入中央氣象署即時預報，也可滑動降雨機率進行手動模擬。低於 50% 展開晴天戶外風景，達 50% 以上立即切換雨天室內備案。
             </p>
           </div>
 
@@ -414,13 +597,13 @@ export default function App() {
             }`}
           >
             <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end">
-              {/* Control 1: Six Municipalities Dropdown */}
+              {/* Control 1: 22 Counties/Cities Grouped Dropdown */}
               <div className="lg:col-span-4">
                 <label
                   htmlFor="city-select"
                   className="block text-sm font-semibold text-slate-800"
                 >
-                  台灣六都縣市
+                  台灣 22 縣市
                 </label>
                 <div className="relative mt-2">
                   <select
@@ -429,10 +612,14 @@ export default function App() {
                     onChange={(e) => handleCityChange(e.target.value as CityId)}
                     className="min-h-[48px] w-full appearance-none rounded-xl border border-slate-200 bg-[#F8FAFB] py-3 pr-11 pl-4 text-base font-medium text-slate-900 transition-colors hover:border-slate-300 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
                   >
-                    {CITIES.map((city) => (
-                      <option key={city.id} value={city.id}>
-                        {city.name}
-                      </option>
+                    {REGIONS.map((region) => (
+                      <optgroup key={region.id} label={region.name}>
+                        {CITIES.filter((city) => city.region === region.id).map((city) => (
+                          <option key={city.id} value={city.id}>
+                            {city.name}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                   <ChevronDown
@@ -448,12 +635,49 @@ export default function App() {
               {/* Control 2: Rainfall Probability Slider (0-100%) */}
               <div className="lg:col-span-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label
-                    htmlFor="rain-slider"
-                    className="text-sm font-semibold text-slate-800"
-                  >
-                    降雨機率
-                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label
+                      htmlFor="rain-slider"
+                      className="text-sm font-semibold text-slate-800"
+                    >
+                      降雨機率
+                    </label>
+                    {hasLiveWeather && isManualOverride ? (
+                      <>
+                        <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                          目前為手動模擬
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleResetToLiveWeather}
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                            isRainyMode
+                              ? 'border-[#3B5B8C]/30 bg-[#3B5B8C]/10 text-[#3B5B8C] hover:bg-[#3B5B8C]/15 focus-visible:ring-[#3B5B8C]'
+                              : 'border-[#0F766E]/30 bg-[#0F766E]/10 text-[#0F766E] hover:bg-[#0F766E]/15 focus-visible:ring-[#0F766E]'
+                          }`}
+                        >
+                          <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                          <span>切回即時天氣</span>
+                        </button>
+                      </>
+                    ) : hasLiveWeather ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                          aria-hidden="true"
+                        />
+                        <span>氣象署即時預報</span>
+                      </span>
+                    ) : weatherStatus === 'loading' ? (
+                      <span className="text-[11px] font-medium text-slate-400">
+                        讀取即時氣象中…
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                        目前為手動模擬
+                      </span>
+                    )}
+                  </div>
                   <div className="flex items-center gap-2">
                     {renderWeatherIcon('h-4 w-4')}
                     <span
@@ -542,8 +766,8 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleDrawRandomSpot}
-                  disabled={isDrawing}
-                  className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-70 ${
+                  disabled={isDrawing || visibleSpots.length === 0}
+                  className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60 ${
                     isRainyMode
                       ? 'bg-[#3B5B8C] hover:bg-[#2E4973] focus-visible:ring-[#3B5B8C]'
                       : 'bg-[#0F766E] hover:bg-[#115E59] focus-visible:ring-[#0F766E]'
@@ -562,8 +786,65 @@ export default function App() {
               </div>
             </div>
 
+            {/* 36-Hour 3-Period Forecast Switcher */}
+            {hasLiveWeather && currentForecastPeriods.length > 1 && (
+              <div className="mt-6 flex flex-col gap-2.5 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 shrink-0">
+                  <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>未來 36 小時預報時段</span>
+                </div>
+                <div
+                  role="tablist"
+                  aria-label="選擇未來 36 小時預報時段"
+                  className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center"
+                >
+                  {currentForecastPeriods.map((period, idx) => {
+                    const safeSelected = Math.min(
+                      selectedPeriodIndex,
+                      currentForecastPeriods.length - 1
+                    );
+                    const isPeriodActive = idx === safeSelected;
+                    const periodRainy = period.pop >= 50;
+                    const label = formatPeriodTabLabel(
+                      period.startTime,
+                      period.endTime
+                    );
+                    return (
+                      <button
+                        key={`${period.startTime}-${idx}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={isPeriodActive}
+                        onClick={() => handlePeriodChange(idx)}
+                        className={`inline-flex min-h-[38px] items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                          isPeriodActive
+                            ? isRainyMode
+                              ? 'border-[#3B5B8C] bg-[#3B5B8C] text-white focus-visible:ring-[#3B5B8C]'
+                              : 'border-[#0F766E] bg-[#0F766E] text-white focus-visible:ring-[#0F766E]'
+                            : 'border-slate-200 bg-[#F8FAFB] text-slate-700 hover:border-slate-300 hover:bg-white focus-visible:ring-[#0F766E]'
+                        }`}
+                      >
+                        <span className="tabular-nums">{label}</span>
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                            isPeriodActive
+                              ? 'bg-white/20 text-white'
+                              : periodRainy
+                                ? 'bg-[#3B5B8C]/10 text-[#3B5B8C]'
+                                : 'bg-[#0F766E]/10 text-[#0F766E]'
+                          }`}
+                        >
+                          {period.pop}%
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Expressive Weather Status Summary Row */}
-            <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-5 flex flex-col gap-4 border-t border-slate-100 pt-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-3">
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 ${
@@ -581,6 +862,69 @@ export default function App() {
                   </p>
                 </div>
               </div>
+
+              {hasLiveWeather && activePeriod ? (
+                <div className="flex flex-col gap-1.5 rounded-xl border border-slate-200/80 bg-[#F8FAFB] px-3.5 py-2.5 text-xs text-slate-700 lg:shrink-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                      <span>{currentCity.name}</span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
+                      <span>{activePeriod.wx}</span>
+                    </div>
+                    <div className="inline-flex items-center gap-1 font-mono font-medium tabular-nums text-slate-700">
+                      <Thermometer className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                      <span>
+                        {activePeriod.minT}–{activePeriod.maxT}°C
+                      </span>
+                    </div>
+                    {isManualOverride && (
+                      <span className="font-mono tabular-nums text-slate-500">
+                        即時預報 {activePeriod.pop}%
+                      </span>
+                    )}
+                  </div>
+                  {(formattedForecastPeriod || formattedUpdatedAt) && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                      {formattedForecastPeriod && (
+                        <div className="inline-flex items-center gap-1 tabular-nums">
+                          <Clock className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+                          <span>預報時段：{formattedForecastPeriod}</span>
+                        </div>
+                      )}
+                      {formattedUpdatedAt && (
+                        <span
+                          className="tabular-nums text-slate-400"
+                          title={`中央氣象署資料更新時間：${rawUpdatedAt}`}
+                        >
+                          更新 {formattedUpdatedAt}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : weatherStatus !== 'loading' ? (
+                <div
+                  role="status"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900 lg:shrink-0"
+                >
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                    <span>
+                      {weatherStatus === 'error'
+                        ? '暫時無法取得即時天氣，已切換為手動模式'
+                        : `暫時無法取得${currentCity.name}即時天氣，已切換為手動模式`}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRetryWeatherFetch}
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300/80 bg-white px-2.5 py-1 font-semibold text-amber-900 transition-colors hover:bg-amber-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  >
+                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                    <span>重新載入</span>
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </section>
@@ -697,19 +1041,72 @@ export default function App() {
             </div>
           )}
 
-          <div className="mt-6 grid grid-cols-1 gap-5 sm:mt-8 sm:gap-6 md:grid-cols-3">
-            {visibleSpots.map((spot) => (
-              <SpotCard
-                key={spot.id}
-                spot={spot}
-                isFeatured={featuredSpotId === spot.id}
-                isSaved={savedSpotIds.includes(spot.id)}
-                onSelect={(item) => setActiveDetailSpot(item)}
-                onToggleSave={handleToggleSave}
-                onDeleteCustom={handleDeleteCustomSpot}
-              />
-            ))}
-          </div>
+          {spotsStatus === 'error' && (
+            <div
+              role="status"
+              className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200/80 bg-amber-50/75 px-4 py-3 text-sm text-amber-900 sm:mt-6"
+            >
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                <span>暫時無法載入完整景點清單，你仍可新增或瀏覽自己的私房景點。</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSpotsReloadKey((prev) => prev + 1)}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-amber-300/80 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>重新載入</span>
+              </button>
+            </div>
+          )}
+
+          {spotsStatus === 'loading' && visibleSpots.length === 0 ? (
+            <div
+              aria-live="polite"
+              className="mt-6 grid grid-cols-1 gap-5 sm:mt-8 sm:gap-6 md:grid-cols-3"
+            >
+              {[0, 1, 2].map((skeletonIdx) => (
+                <div
+                  key={skeletonIdx}
+                  className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white"
+                >
+                  <div className="aspect-[16/10] animate-pulse bg-slate-100 sm:aspect-[4/3]" />
+                  <div className="space-y-3 p-5 sm:p-6">
+                    <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
+                    <div className="h-5 w-3/4 animate-pulse rounded bg-slate-100" />
+                    <div className="space-y-2 pt-1">
+                      <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
+                      <div className="h-3 w-5/6 animate-pulse rounded bg-slate-100" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : visibleSpots.length > 0 ? (
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:mt-8 sm:gap-6 md:grid-cols-3">
+              {visibleSpots.map((spot) => (
+                <SpotCard
+                  key={spot.id}
+                  spot={spot}
+                  isFeatured={featuredSpotId === spot.id}
+                  isSaved={savedSpotIds.includes(spot.id)}
+                  onSelect={(item) => setActiveDetailSpot(item)}
+                  onToggleSave={handleToggleSave}
+                  onDeleteCustom={handleDeleteCustomSpot}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white/80 px-6 py-12 text-center sm:mt-8">
+              <p className="text-sm font-medium text-slate-700">
+                目前{currentCity.name}尚無可顯示的{isRainyMode ? '雨天室內備案' : '晴天戶外景點'}
+              </p>
+              <p className="mt-1.5 text-xs text-slate-500">
+                你可以點擊右上角「新增私房景點」，建立自己的專屬口袋名單。
+              </p>
+            </div>
+          )}
         </section>
 
         {/* Weather-Adaptive Packing & Travel Tips */}
@@ -743,24 +1140,69 @@ export default function App() {
           </div>
         </section>
 
-        {/* Quick Six-City Editorial Switcher */}
+        {/* Quick 22-City Regional Editorial Switcher */}
         <section id="cities" className="mt-14 scroll-mt-20 border-t border-slate-200/80 pt-10 sm:mt-20 sm:scroll-mt-24 sm:pt-12">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-medium text-slate-500">快速切換目的地</p>
+              <p className="text-xs font-medium text-slate-500">
+                快速切換目的地
+                {formattedForecastPeriod && (
+                  <span className="ml-1.5 tabular-nums text-slate-400">
+                    · 同步顯示 {formattedForecastPeriod} 預報
+                  </span>
+                )}
+              </p>
               <h2 className="mt-1 font-serif text-xl font-bold text-slate-900 sm:text-2xl">
-                台灣六都晴雨指南速覽
+                全台 22 縣市晴雨指南速覽
               </h2>
             </div>
-            <p className="text-xs text-slate-500">
-              點選任一城市立即切換上方清單
-            </p>
+
+            <div
+              role="tablist"
+              aria-label="篩選台灣分區"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {(
+                [
+                  { id: 'all', label: `全部 ${CITIES.length}` },
+                  ...REGIONS.map((region) => ({
+                    id: region.id,
+                    label: region.shortLabel,
+                  })),
+                ] as const
+              ).map((tab) => {
+                const isActive = selectedRegionFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setSelectedRegionFilter(tab.id)}
+                    className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                      isActive
+                        ? isRainyMode
+                          ? 'border-[#3B5B8C] bg-[#3B5B8C] text-white'
+                          : 'border-[#0F766E] bg-[#0F766E] text-white'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="mt-6 grid grid-cols-1 divide-y divide-slate-200/70 border-y border-slate-200/70 md:grid-cols-2 md:divide-y-0">
-            {CITIES.map((city) => {
+            {filteredOverviewCities.map((city) => {
               const isSelected = city.id === selectedCityId;
-              const counts = spotBreakdownByCity.get(city.id) ?? { outdoor: 3, indoor: 3 };
+              const counts = spotBreakdownByCity.get(city.id) ?? { outdoor: 0, indoor: 0 };
+              const cityWeather = findCityWeather(weatherData, city.name);
+              const cityPeriod = getCityForecastPeriod(
+                cityWeather,
+                selectedPeriodIndex
+              );
               return (
                 <button
                   key={city.id}
@@ -806,6 +1248,23 @@ export default function App() {
                     <p className="mt-1 pl-6 text-xs leading-relaxed text-slate-500">
                       {city.shortNote}
                     </p>
+                    {cityPeriod && (
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-6 text-[11px] font-medium text-slate-600 tabular-nums">
+                        <span>{cityPeriod.wx}</span>
+                        <span className="text-slate-300" aria-hidden="true">·</span>
+                        <span className="font-mono">
+                          {cityPeriod.minT}–{cityPeriod.maxT}°C
+                        </span>
+                        <span className="text-slate-300" aria-hidden="true">·</span>
+                        <span
+                          className={
+                            cityPeriod.pop >= 50 ? 'text-[#3B5B8C]' : 'text-[#0F766E]'
+                          }
+                        >
+                          降雨 {cityPeriod.pop}%
+                        </span>
+                      </p>
+                    )}
                   </div>
                   <div className="flex shrink-0 items-center gap-2 pt-0.5 text-xs tabular-nums text-slate-400">
                     <span className="inline-flex items-center gap-1" title="戶外景點數">
@@ -834,7 +1293,7 @@ export default function App() {
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              降雨機率 50% 智慧晴雨切換 · 共收錄台灣六都{' '}
+              降雨機率 50% 智慧晴雨切換 · 共收錄全台 22 縣市{' '}
               <span className="tabular-nums">{allSpots.length}</span> 個景點
             </span>
           </div>

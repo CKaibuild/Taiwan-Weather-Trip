@@ -1,5 +1,17 @@
 import { useEffect } from 'react';
-import { Bookmark, Check, Clock, CloudRain, Sun, TrainFront, Trash2, Utensils, X } from 'lucide-react';
+import {
+  Bookmark,
+  Check,
+  Clock,
+  CloudRain,
+  ExternalLink,
+  MapPin,
+  Sun,
+  TrainFront,
+  Trash2,
+  Utensils,
+  X,
+} from 'lucide-react';
 import type { SpotItem } from '../data/taiwanSpots';
 import { SpotImage } from './SpotImage';
 
@@ -35,6 +47,9 @@ export function SpotDetailModal({
   const primaryButton = isIndoor
     ? 'bg-[#3B5B8C] hover:bg-[#2E4973] focus-visible:ring-[#3B5B8C]'
     : 'bg-[#0F766E] hover:bg-[#115E59] focus-visible:ring-[#0F766E]';
+  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${spot.cityName} ${spot.name}`
+  )}`;
 
   return (
     <div
@@ -146,6 +161,22 @@ export function SpotDetailModal({
               </div>
             </div>
           </dl>
+
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <a
+              href={googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFB] px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 sm:w-auto"
+            >
+              <MapPin
+                className={`h-4 w-4 shrink-0 ${isIndoor ? 'text-[#3B5B8C]' : 'text-[#0F766E]'}`}
+                aria-hidden="true"
+              />
+              <span>在 Google 地圖看實景與路線</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            </a>
+          </div>
 
           <div className="sticky bottom-0 -mx-5 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white/95 px-5 py-4 backdrop-blur-sm sm:-mx-8 sm:mt-8 sm:px-8 sm:py-5">
             <div>
