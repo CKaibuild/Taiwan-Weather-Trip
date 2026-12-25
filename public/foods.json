@@ -1,0 +1,3039 @@
+{
+  "updatedAt": "2026-12-25T19:18:21+08:00",
+  "totalCities": 22,
+  "totalFoods": 220,
+  "foods": [
+    {
+      "id": "kl-food-1",
+      "name": "周家蔥油餅",
+      "city": "基隆市",
+      "district": "中正區",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "先煎後烤的酥脆蔥油餅配一碗熱騰騰餛飩湯，基隆人經典早餐。",
+      "mapQuery": "基隆市 中正區 周家蔥油餅"
+    },
+    {
+      "id": "kl-food-2",
+      "name": "孝三路大腸圈",
+      "city": "基隆市",
+      "district": "仁愛區",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "手工灌製糯米腸香氣十足，搭配吉古拉與黑白切最對味。",
+      "mapQuery": "基隆市 仁愛區 孝三路大腸圈"
+    },
+    {
+      "id": "kl-food-3",
+      "name": "仁愛市場櫻握壽司",
+      "city": "基隆市",
+      "district": "仁愛區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "藏身冷氣市場二樓的高人氣立吞與板前壽司，生魚片厚切新鮮。",
+      "mapQuery": "基隆市 仁愛區 仁愛市場櫻握壽司"
+    },
+    {
+      "id": "kl-food-4",
+      "name": "阿華炒麵",
+      "city": "基隆市",
+      "district": "仁愛區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "濃郁沙茶咖哩醬裹滿油麵與什錦海鮮，雨天來一盤最暖胃。",
+      "mapQuery": "基隆市 仁愛區 阿華炒麵"
+    },
+    {
+      "id": "kl-food-5",
+      "name": "圖們咖啡",
+      "city": "基隆市",
+      "district": "中正區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "面對正濱漁港彩色屋的港灣老宅咖啡館，手沖與無水咖哩都出色。",
+      "mapQuery": "基隆市 中正區 圖們咖啡"
+    },
+    {
+      "id": "kl-food-6",
+      "name": "閑閑咖啡甜點",
+      "city": "基隆市",
+      "district": "中正區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "正濱漁港人氣甜點小店，手工水果蛋糕捲與濃郁布丁必點。",
+      "mapQuery": "基隆市 中正區 閑閑咖啡甜點"
+    },
+    {
+      "id": "kl-food-7",
+      "name": "連珍糕餅店",
+      "city": "基隆市",
+      "district": "仁愛區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "百年老字號伴手禮名店，綿密芋泥球與雪露甜而不膩。",
+      "mapQuery": "基隆市 仁愛區 連珍糕餅店"
+    },
+    {
+      "id": "kl-food-8",
+      "name": "朱添鮮魚號",
+      "city": "基隆市",
+      "district": "仁愛區",
+      "mealTime": [
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "崁仔頂魚市旁深夜生魚片與炙燒握壽司名店，漁獲直送超鮮甜。",
+      "mapQuery": "基隆市 仁愛區 朱添鮮魚號"
+    },
+    {
+      "id": "kl-food-9",
+      "name": "基隆廟口夜市天婦羅與鼎邊趖",
+      "city": "基隆市",
+      "district": "仁愛區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "現炸魚漿天婦羅、米漿鼎邊趖與泡泡冰一次網羅的港都夜市。",
+      "mapQuery": "基隆廟口夜市"
+    },
+    {
+      "id": "kl-food-10",
+      "name": "正濱漁港炭烤吉古拉",
+      "city": "基隆市",
+      "district": "中正區",
+      "mealTime": [
+        "afternoon_tea",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "在地小吃",
+      "description": "基隆限定手工魚漿捲炭火現烤，外微焦內彈牙的港邊散步點心。",
+      "mapQuery": "基隆 正濱漁港 手工炭烤吉古拉"
+    },
+    {
+      "id": "tp-food-1",
+      "name": "阜杭豆漿",
+      "city": "台北市",
+      "district": "中正區",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "華山市場厚燒餅夾蛋與現沖鹹豆漿，台北最具代表性的經典早餐。",
+      "mapQuery": "台北市 中正區 阜杭豆漿"
+    },
+    {
+      "id": "tp-food-2",
+      "name": "鼎泰豐信義新生店",
+      "city": "台北市",
+      "district": "中正區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "黃金十八摺小籠包與排骨蛋炒飯，服務細緻且雨天用餐最從容。",
+      "mapQuery": "台北市 中正區 鼎泰豐信義新生店"
+    },
+    {
+      "id": "tp-food-3",
+      "name": "永康牛肉麵",
+      "city": "台北市",
+      "district": "大安區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "重慶川味紅燒湯頭醇厚濃郁，半筋半肉燉得軟嫩入味。",
+      "mapQuery": "台北市 大安區 永康牛肉麵"
+    },
+    {
+      "id": "tp-food-4",
+      "name": "金峰魯肉飯",
+      "city": "台北市",
+      "district": "中正區",
+      "mealTime": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "中正紀念堂旁肥瘦黃金比例魯肉飯，配一盅苦瓜排骨湯超滿足。",
+      "mapQuery": "台北市 中正區 金峰魯肉飯"
+    },
+    {
+      "id": "tp-food-5",
+      "name": "興波咖啡 Simple Kaffa 旗艦店",
+      "city": "台北市",
+      "district": "中正區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "世界咖啡師冠軍老宅空間，必點皺皺蜂蜜蛋糕與創意特調咖啡。",
+      "mapQuery": "台北 興波咖啡 Simple Kaffa"
+    },
+    {
+      "id": "tp-food-6",
+      "name": "森高砂咖啡館大稻埕店",
+      "city": "台北市",
+      "district": "大同區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "紅磚洋樓內專注台灣產區精品咖啡，雨天看街景躲雨超愜意。",
+      "mapQuery": "台北市 大同區 森高砂咖啡館大稻埕店"
+    },
+    {
+      "id": "tp-food-7",
+      "name": "阿城鵝肉吉林店",
+      "city": "台北市",
+      "district": "中山區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "米其林必比登推薦煙燻鵝肉多汁嫩口，配鵝油拌飯香氣逼人。",
+      "mapQuery": "台北市 中山區 阿城鵝肉吉林店"
+    },
+    {
+      "id": "tp-food-8",
+      "name": "詹記麻辣火鍋敦南店",
+      "city": "台北市",
+      "district": "大安區",
+      "mealTime": [
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "台式復古裝潢搭配滑嫩鴨血豆腐鍋底，聚餐暖身首選。",
+      "mapQuery": "台北市 大安區 詹記麻辣火鍋敦南店"
+    },
+    {
+      "id": "tp-food-9",
+      "name": "饒河街觀光夜市胡椒餅",
+      "city": "台北市",
+      "district": "松山區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "炭烤赤肉胡椒餅、藥燉排骨與蚵仔麵線齊聚的台北人氣夜市。",
+      "mapQuery": "台北 饒河街觀光夜市"
+    },
+    {
+      "id": "tp-food-10",
+      "name": "寧夏夜市圓環邊蚵仔煎",
+      "city": "台北市",
+      "district": "大同區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "台北小吃密度最高的經典夜市，蚵仔煎、芋丸與豬肝湯一站滿足。",
+      "mapQuery": "台北 寧夏夜市"
+    },
+    {
+      "id": "nt-food-1",
+      "name": "好初早餐板橋江翠店",
+      "city": "新北市",
+      "district": "板橋區",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "板橋早午餐代表名店，創意厚壓吐司與鹹豬肉漢堡人氣不墜。",
+      "mapQuery": "新北市 板橋區 好初早餐板橋江翠店"
+    },
+    {
+      "id": "nt-food-2",
+      "name": "淡水文化阿給",
+      "city": "新北市",
+      "district": "淡水區",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "油豆腐塞滿冬粉再淋微辣甜醬，配魚丸湯就是正宗淡水味。",
+      "mapQuery": "新北市 淡水區 淡水文化阿給"
+    },
+    {
+      "id": "nt-food-3",
+      "name": "三峽老街金牛角與古早味麵茶",
+      "city": "新北市",
+      "district": "三峽區",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "現烤奶油金牛角外酥內軟，逛紅磚拱廊順吃在地小吃最愜意。",
+      "mapQuery": "新北 三峽老街 福美軒餅舖"
+    },
+    {
+      "id": "nt-food-4",
+      "name": "九份阿妹茶樓",
+      "city": "新北市",
+      "district": "瑞芳區",
+      "mealTime": [
+        "afternoon_tea",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "山城木造茶樓品高山烏龍配綠豆糕，晴看海景雨看山嵐都迷人。",
+      "mapQuery": "新北市 瑞芳區 九份阿妹茶樓"
+    },
+    {
+      "id": "nt-food-5",
+      "name": "淡水媽媽嘴咖哩與河岸咖啡",
+      "city": "新北市",
+      "district": "八里區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "河岸木質空間喝精品咖啡賞淡水河夕陽，雨天躲雨也舒適。",
+      "mapQuery": "新北 八里 媽媽嘴咖啡"
+    },
+    {
+      "id": "nt-food-6",
+      "name": "金山鴨肉",
+      "city": "新北市",
+      "district": "金山區",
+      "mealTime": [
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "廣安宮廟口自己端菜的特色吃法，現切鵝黃鴨肉配炒麵超澎湃。",
+      "mapQuery": "新北市 金山區 金山鴨肉"
+    },
+    {
+      "id": "nt-food-7",
+      "name": "深坑老街王水成廟口豆腐",
+      "city": "新北市",
+      "district": "深坑區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "蒜香麻辣臭豆腐與肥腸鴨血鍋入味下飯，室內座位寬敞好坐。",
+      "mapQuery": "新北市 深坑區 深坑老街王水成廟口豆腐"
+    },
+    {
+      "id": "nt-food-8",
+      "name": "永和世界豆漿大王",
+      "city": "新北市",
+      "district": "永和區",
+      "mealTime": [
+        "breakfast",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "帶淡焦香的招牌豆漿與現炸油條燒餅，承載新北宵夜與早餐記憶。",
+      "mapQuery": "新北市 永和區 永和世界豆漿大王"
+    },
+    {
+      "id": "nt-food-9",
+      "name": "樂華夜市官芝霖大腸包小腸與三鮮羹",
+      "city": "新北市",
+      "district": "永和區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "新北超人氣夜市，木瓜牛奶、鹽酥雞與麻油雞攤位綿延整街。",
+      "mapQuery": "新北 樂華夜市"
+    },
+    {
+      "id": "nt-food-10",
+      "name": "板橋湳雅夜市麻油雞與蚵仔之家",
+      "city": "新北市",
+      "district": "板橋區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "板橋在地人的深夜食堂，爆量蚵仔餃與酒香麻油雞排隊必吃。",
+      "mapQuery": "新北 湳雅夜市"
+    },
+    {
+      "id": "ty-food-1",
+      "name": "阿美米干",
+      "city": "桃園市",
+      "district": "平鎮區",
+      "mealTime": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "忠貞新村滇緬眷村靈魂料理，大骨湯配手工米干、蛋包與豌豆粉。",
+      "mapQuery": "桃園市 平鎮區 阿美米干"
+    },
+    {
+      "id": "ty-food-2",
+      "name": "大溪老阿伯現滷豆干",
+      "city": "桃園市",
+      "district": "大溪區",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "在地小吃",
+      "description": "熱呼呼大鍋現滷黑豆干、黃金蛋配獨門蒜蓉辣椒醬，逛老街必吃。",
+      "mapQuery": "桃園市 大溪區 大溪老阿伯現滷豆干"
+    },
+    {
+      "id": "ty-food-3",
+      "name": "永川牛肉麵",
+      "city": "桃園市",
+      "district": "中壢區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "中壢經典川味重湯頭牛肉麵，還能免費加湯加麵超有誠意。",
+      "mapQuery": "桃園市 中壢區 永川牛肉麵"
+    },
+    {
+      "id": "ty-food-4",
+      "name": "瞎子巷麵店",
+      "city": "桃園市",
+      "district": "中壢區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "老字號客家油蔥乾麵與粉腸黑白切，簡單卻讓人回味再三。",
+      "mapQuery": "桃園市 中壢區 瞎子巷麵店"
+    },
+    {
+      "id": "ty-food-5",
+      "name": "大溪賴媽媽傳統豆花",
+      "city": "桃園市",
+      "district": "大溪區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "黑豆花與傳統豆花滑嫩豆香濃，配Q彈脆圓與薑汁糖水最解膩。",
+      "mapQuery": "桃園市 大溪區 大溪賴媽媽傳統豆花"
+    },
+    {
+      "id": "ty-food-6",
+      "name": "成真咖啡桃園藝文店",
+      "city": "桃園市",
+      "district": "桃園區",
+      "mealTime": [
+        "afternoon_tea",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "舒芙蕾厚鬆餅與創意氮氣咖啡，明亮室內空間適合雨天放空。",
+      "mapQuery": "桃園市 桃園區 成真咖啡桃園藝文店"
+    },
+    {
+      "id": "ty-food-7",
+      "name": "石門活魚餐廳",
+      "city": "桃園市",
+      "district": "龍潭區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "石門水庫經典活魚多吃，糖醋魚、蒜泥魚片與砂鍋魚頭一次品嚐。",
+      "mapQuery": "桃園 龍潭 石門活魚餐廳"
+    },
+    {
+      "id": "ty-food-8",
+      "name": "國旗屋米干米線",
+      "city": "桃園市",
+      "district": "中壢區",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "滿屋青天白日旗海搭配道地雲南米干與大薄片，視覺味覺雙享受。",
+      "mapQuery": "桃園市 中壢區 國旗屋米干米線"
+    },
+    {
+      "id": "ty-food-9",
+      "name": "中壢觀光夜市簡師傅麻辣臭豆腐",
+      "city": "桃園市",
+      "district": "中壢區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "新明夜市人氣王，入味麻辣臭豆腐、地瓜球與溫記豆花一路吃透。",
+      "mapQuery": "桃園 中壢觀光夜市"
+    },
+    {
+      "id": "ty-food-10",
+      "name": "桃園觀光夜市蚵仔煎與排骨酥",
+      "city": "桃園市",
+      "district": "桃園區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "北埔路在地夜市，花枝羹、現炸排骨酥與炭烤玉米香氣四溢。",
+      "mapQuery": "桃園觀光夜市"
+    },
+    {
+      "id": "hcc-food-1",
+      "name": "阿富魯肉飯",
+      "city": "新竹市",
+      "district": "北區",
+      "mealTime": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "城隍廟口人氣魯肉飯淋滿膠質滷汁再加一顆半熟荷包蛋超銷魂。",
+      "mapQuery": "新竹市 北區 阿富魯肉飯"
+    },
+    {
+      "id": "hcc-food-2",
+      "name": "廟口鴨香飯",
+      "city": "新竹市",
+      "district": "北區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "煙燻鴨肉片鋪滿鴨油白飯，撒上黑胡椒配荷包蛋是新竹必吃代表。",
+      "mapQuery": "新竹市 北區 廟口鴨香飯"
+    },
+    {
+      "id": "hcc-food-3",
+      "name": "鷹王肉圓",
+      "city": "新竹市",
+      "district": "香山區",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "紅糟肉餡紮實Q彈的炸肉圓，配魚羹湯與香腸充滿海風古早味。",
+      "mapQuery": "新竹市 香山區 鷹王肉圓"
+    },
+    {
+      "id": "hcc-food-4",
+      "name": "福源花生醬與老店周邊小吃",
+      "city": "新竹市",
+      "district": "東區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "新竹必買香濃現磨顆粒花生醬，順遊周邊文青咖啡館剛剛好。",
+      "mapQuery": "新竹 福源花生醬"
+    },
+    {
+      "id": "hcc-food-5",
+      "name": "一百種味道三民店",
+      "city": "新竹市",
+      "district": "東區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "新竹最知名的手工水果塔專賣店，季節限定派塔與熱茶絕配。",
+      "mapQuery": "新竹市 東區 一百種味道三民店"
+    },
+    {
+      "id": "hcc-food-6",
+      "name": "墨咖啡 Ink Coffee",
+      "city": "新竹市",
+      "district": "東區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "老屋木質書香風格的自家烘焙咖啡館，雨天午後待一下午最迷人。",
+      "mapQuery": "新竹市 東區 墨咖啡 Ink Coffee"
+    },
+    {
+      "id": "hcc-food-7",
+      "name": "段純貞牛肉麵建功店",
+      "city": "新竹市",
+      "district": "東區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "二十三種香料熬製四川麻辣紅燒湯頭，手工寬麵嚼勁十足。",
+      "mapQuery": "新竹市 東區 段純貞牛肉麵建功店"
+    },
+    {
+      "id": "hcc-food-8",
+      "name": "東門市場享初食堂",
+      "city": "新竹市",
+      "district": "東區",
+      "mealTime": [
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "復古市場華麗轉身，大腸麵線結合鮮蚵鹹酥雞，室內逛吃不怕雨。",
+      "mapQuery": "新竹市 東區 東門市場享初食堂"
+    },
+    {
+      "id": "hcc-food-9",
+      "name": "新竹城隍廟夜市潤餅與貢丸湯",
+      "city": "新竹市",
+      "district": "北區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "郭家元祖潤餅、柳家肉燥飯與彈牙新竹貢丸湯一次打卡。",
+      "mapQuery": "新竹都城隍廟"
+    },
+    {
+      "id": "hcc-food-10",
+      "name": "南寮漁港波光市集海鮮小吃",
+      "city": "新竹市",
+      "district": "北區",
+      "mealTime": [
+        "afternoon_tea",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "海浪屋頂市集品嚐炸海鮮、吻仔魚煎與海風夕陽超有度假感。",
+      "mapQuery": "新竹 南寮漁港 波光市集"
+    },
+    {
+      "id": "hcx-food-1",
+      "name": "新埔日勝粄條",
+      "city": "新竹縣",
+      "district": "新埔鎮",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "客庄純米手工粄條滑嫩彈牙，淋上自炸紅蔥油香氣四溢。",
+      "mapQuery": "新竹縣 新埔鎮 新埔日勝粄條"
+    },
+    {
+      "id": "hcx-food-2",
+      "name": "北埔老街老街粄條",
+      "city": "新竹縣",
+      "district": "北埔鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "古色古香客家老店，炒粄條、薑絲炒大腸與客家小炒道地夠味。",
+      "mapQuery": "新竹縣 北埔鄉 北埔老街老街粄條"
+    },
+    {
+      "id": "hcx-food-3",
+      "name": "北埔三十九號擂茶",
+      "city": "新竹縣",
+      "district": "北埔鄉",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "親手研磨茶葉芝麻花生體驗客家擂茶，配麻糬在老屋裡避雨超愜意。",
+      "mapQuery": "新竹縣 北埔鄉 北埔三十九號擂茶"
+    },
+    {
+      "id": "hcx-food-4",
+      "name": "關西仙草巷",
+      "city": "新竹縣",
+      "district": "關西鎮",
+      "mealTime": [
+        "afternoon_tea",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "關西產地直送純仙草膠質磚與仙草雞湯，清爽退火又養生。",
+      "mapQuery": "新竹縣 關西鎮 關西仙草巷"
+    },
+    {
+      "id": "hcx-food-5",
+      "name": "竹北十一街麵食館",
+      "city": "新竹縣",
+      "district": "竹北市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "招牌葫瓜水餃多汁鮮甜，搭配眷村滷味與蔥油餅家庭聚餐首選。",
+      "mapQuery": "新竹縣 竹北市 竹北十一街麵食館"
+    },
+    {
+      "id": "hcx-food-6",
+      "name": "竹北厚食聚落咖啡與洞穴茶屋",
+      "city": "新竹縣",
+      "district": "竹北市",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "綠意圍繞的職人飲食聚落，手沖咖啡、發酵麵包與油坊一次探索。",
+      "mapQuery": "新竹 竹北 厚食聚落"
+    },
+    {
+      "id": "hcx-food-7",
+      "name": "內灣老街野薑花粽與客家菜包",
+      "city": "新竹縣",
+      "district": "橫山鄉",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "在地小吃",
+      "description": "野薑花葉清香沁入糯米飯，搭配現蒸鼠麴草菜包邊走邊吃最道地。",
+      "mapQuery": "新竹 內灣老街"
+    },
+    {
+      "id": "hcx-food-8",
+      "name": "竹東邱排骨酥麵",
+      "city": "新竹縣",
+      "district": "竹東鎮",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "大塊軟嫩排骨酥配芋頭清燉高湯，竹東人從小吃到大的經典味道。",
+      "mapQuery": "新竹縣 竹東鎮 竹東邱排骨酥麵"
+    },
+    {
+      "id": "hcx-food-9",
+      "name": "竹東夜市臭豆腐與客家麻糬",
+      "city": "新竹縣",
+      "district": "竹東鎮",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "每週六熱鬧開市的竹東河濱長街夜市，在地客家小吃與炭烤雲集。",
+      "mapQuery": "新竹 竹東夜市"
+    },
+    {
+      "id": "hcx-food-10",
+      "name": "竹北夜市爆漿雞蛋糕與炭烤串燒",
+      "city": "新竹縣",
+      "district": "竹北市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "週末人氣露天夜市，鐵板牛排、木瓜牛奶與酥炸小吃超好逛。",
+      "mapQuery": "新竹 竹北夜市"
+    },
+    {
+      "id": "ml-food-1",
+      "name": "水上人家客家水晶餃",
+      "city": "苗栗縣",
+      "district": "苗栗市",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "苗栗南苗市場傳奇早餐，外皮晶瑩Q彈的客家水晶餃配炒米粉超飽足。",
+      "mapQuery": "苗栗縣 苗栗市 水上人家客家水晶餃"
+    },
+    {
+      "id": "ml-food-2",
+      "name": "三義賴新魁麵館",
+      "city": "苗栗縣",
+      "district": "三義鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "三義排隊客家板條名店，油蔥湯頭濃香，必加厚切肉片與滷蛋。",
+      "mapQuery": "苗栗縣 三義鄉 三義賴新魁麵館"
+    },
+    {
+      "id": "ml-food-3",
+      "name": "勝興客棧",
+      "city": "苗栗縣",
+      "district": "三義鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "勝興車站旁木造老屋餐廳，客家土雞、梅干扣肉與薑絲大腸超下飯。",
+      "mapQuery": "苗栗縣 三義鄉 勝興客棧"
+    },
+    {
+      "id": "ml-food-4",
+      "name": "南庄桂花巷江記花蜜桂花湯圓",
+      "city": "苗栗縣",
+      "district": "南庄鄉",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "咖啡甜點",
+      "description": "手釀桂花蜜淋在熱Q湯圓與刨冰上，桂花清香撲鼻的南庄招牌甜品。",
+      "mapQuery": "苗栗 南庄 江記花蜜桂花冰鎮湯圓"
+    },
+    {
+      "id": "ml-food-5",
+      "name": "南庄老金龍飯店",
+      "city": "苗栗縣",
+      "district": "南庄鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "百年古早味客家合菜，客家桔醬白斬雞與高麗菜封溫潤順口。",
+      "mapQuery": "苗栗縣 南庄鄉 南庄老金龍飯店"
+    },
+    {
+      "id": "ml-food-6",
+      "name": "天空之城天堂古堡景觀餐廳",
+      "city": "苗栗縣",
+      "district": "大湖鄉",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "山林藤蔓古堡內的景觀餐酒與下午茶空間，雨天賞霧氣最浪漫。",
+      "mapQuery": "苗栗 大湖 天空之城"
+    },
+    {
+      "id": "ml-food-7",
+      "name": "苑裡垂坤食品與秒殺炸雞",
+      "city": "苗栗縣",
+      "district": "苑裡鎮",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "苑裡市場口現炸黃金酥脆雞翅與必買肉乾零嘴，伴手禮首選。",
+      "mapQuery": "苗栗 苑裡市場 耕牛園秒殺炸雞"
+    },
+    {
+      "id": "ml-food-8",
+      "name": "公館福樂麵店",
+      "city": "苗栗縣",
+      "district": "公館鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "紅棗產區人氣客家麵館，檸檬梅子雞、紫蘇鴨與手工粄條都很出色。",
+      "mapQuery": "苗栗縣 公館鄉 公館福樂麵店"
+    },
+    {
+      "id": "ml-food-9",
+      "name": "英才觀光夜市臭豆腐與藥燉排骨",
+      "city": "苗栗縣",
+      "district": "苗栗市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "苗栗火車站旁熱鬧夜市，酥炸臭豆腐、沙威瑪與熱甜湯一站吃透。",
+      "mapQuery": "苗栗 英才觀光夜市"
+    },
+    {
+      "id": "ml-food-10",
+      "name": "頭份建國夜市潤餅與炭烤玉米",
+      "city": "苗栗縣",
+      "district": "頭份市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "頭份在地人週二必逛夜市，現烤玉米、牛排與客家麻糬人氣爆棚。",
+      "mapQuery": "苗栗 頭份建國夜市"
+    },
+    {
+      "id": "tc-food-1",
+      "name": "第二市場王記菜頭粿糯米腸",
+      "city": "台中市",
+      "district": "中區",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "菜頭粿、米腸加半熟荷包蛋淋上台中東泉辣椒醬，正港台中早午餐。",
+      "mapQuery": "台中市 中區 第二市場王記菜頭粿糯米腸"
+    },
+    {
+      "id": "tc-food-2",
+      "name": "宮原眼科冰淇淋",
+      "city": "台中市",
+      "district": "中區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "紅磚古蹟眼科化身哈利波特風甜點殿堂，數十款台灣茶與巧克力冰淇淋。",
+      "mapQuery": "台中市 中區 宮原眼科冰淇淋"
+    },
+    {
+      "id": "tc-food-3",
+      "name": "輕井澤鍋物公益店",
+      "city": "台中市",
+      "district": "西區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "台中代表性禪風大器火鍋空間，和風燒鍋與壽喜燒高CP值又好坐。",
+      "mapQuery": "台中市 西區 輕井澤鍋物公益店"
+    },
+    {
+      "id": "tc-food-4",
+      "name": "沁園春",
+      "city": "台中市",
+      "district": "中區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "米其林必比登推薦江浙老字號，招牌小籠包與玫瑰包細緻優雅。",
+      "mapQuery": "台中市 中區 沁園春"
+    },
+    {
+      "id": "tc-food-5",
+      "name": "春水堂創始店四維街",
+      "city": "台中市",
+      "district": "西區",
+      "mealTime": [
+        "afternoon_tea",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "珍珠奶茶發源地喝一杯現搖冰珍奶配招牌功夫麵與蘿蔔糕，雨天必訪。",
+      "mapQuery": "台中 春水堂創始店"
+    },
+    {
+      "id": "tc-food-6",
+      "name": "留白計畫 blank plan 藝文茶酒咖啡",
+      "city": "台中市",
+      "district": "西區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "審計新村旁四層樓老宅沉浸式選茶與手沖咖啡空間，躲雨超有質感。",
+      "mapQuery": "台中 留白計畫"
+    },
+    {
+      "id": "tc-food-7",
+      "name": "屋馬燒肉園邸店",
+      "city": "台中市",
+      "district": "西區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "台中燒肉指標名店，雞湯喝到飽搭配油花細緻的牛肉拼盤。",
+      "mapQuery": "台中市 西區 屋馬燒肉園邸店"
+    },
+    {
+      "id": "tc-food-8",
+      "name": "富狀元豬腳極品餐廳",
+      "city": "台中市",
+      "district": "西區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "必比登推薦琥珀色滷豬腳皮Q不膩，配滷肉飯與筍絲超下飯。",
+      "mapQuery": "台中市 西區 富狀元豬腳極品餐廳"
+    },
+    {
+      "id": "tc-food-9",
+      "name": "逢甲夜市明倫蛋餅與官芝霖大腸包小腸",
+      "city": "台中市",
+      "district": "西屯區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "台灣創意小吃發源地，炭烤雞排、明倫蛋餅與地瓜球邊走邊吃。",
+      "mapQuery": "台中 逢甲夜市"
+    },
+    {
+      "id": "tc-food-10",
+      "name": "一中街夜市天使雞排與豐仁冰",
+      "city": "台中市",
+      "district": "北區",
+      "mealTime": [
+        "afternoon_tea",
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "學生族群最愛商圈夜市，厚切多汁雞排配古早味酸梅豐仁冰最消暑。",
+      "mapQuery": "台中 一中街夜市"
+    },
+    {
+      "id": "ch-food-1",
+      "name": "阿璋肉圓",
+      "city": "彰化縣",
+      "district": "彰化市",
+      "mealTime": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "彰化肉圓代表老店，炸得微酥Q彈外皮包著香菇瘦肉，免費龍骨髓湯必喝。",
+      "mapQuery": "彰化縣 彰化市 阿璋肉圓"
+    },
+    {
+      "id": "ch-food-2",
+      "name": "魚市場爌肉飯",
+      "city": "彰化縣",
+      "district": "彰化市",
+      "mealTime": [
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "傍晚開賣即秒殺的傳奇爌肉飯，肥瘦透亮入口即化、滷香回甘。",
+      "mapQuery": "彰化縣 彰化市 魚市場爌肉飯"
+    },
+    {
+      "id": "ch-food-3",
+      "name": "阿三肉圓",
+      "city": "彰化縣",
+      "district": "彰化市",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "高溫酥炸外皮咔滋脆響，招牌干貝肉圓內餡豪華、醬汁鹹甜平衡。",
+      "mapQuery": "彰化縣 彰化市 阿三肉圓"
+    },
+    {
+      "id": "ch-food-4",
+      "name": "鹿港王罔麵線糊",
+      "city": "彰化縣",
+      "district": "鹿港鎮",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "手工紅麵線煮出濃滑蛋花與赤肉羹，淋點烏醋辣椒就是百年鹿港味。",
+      "mapQuery": "彰化縣 鹿港鎮 鹿港王罔麵線糊"
+    },
+    {
+      "id": "ch-food-5",
+      "name": "鹿港老龍師肉包",
+      "city": "彰化縣",
+      "district": "鹿港鎮",
+      "mealTime": [
+        "breakfast",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "微甜奶香麵皮包著飽滿香菇鮮肉餡，出爐熱騰騰咬下肉汁四溢。",
+      "mapQuery": "彰化縣 鹿港鎮 鹿港老龍師肉包"
+    },
+    {
+      "id": "ch-food-6",
+      "name": "彥仲麵茶",
+      "city": "彰化縣",
+      "district": "鹿港鎮",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "鹿港老街文青麵茶店，熱沖古早味麵茶與創意麵茶冰沙都超順口。",
+      "mapQuery": "彰化縣 鹿港鎮 彥仲麵茶"
+    },
+    {
+      "id": "ch-food-7",
+      "name": "穩定飛行模式老宅咖啡",
+      "city": "彰化縣",
+      "district": "彰化市",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "永樂街復古老屋結合手沖咖啡、甜點與選物，雨天散步最佳避風港。",
+      "mapQuery": "彰化縣 彰化市 穩定飛行模式老宅咖啡"
+    },
+    {
+      "id": "ch-food-8",
+      "name": "員林謝米糕",
+      "city": "彰化縣",
+      "district": "員林市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "粒粒分明的蒸糯米淋上肉燥與細緻魚鬆，配肉羹湯是員林人日常。",
+      "mapQuery": "彰化縣 員林市 員林謝米糕"
+    },
+    {
+      "id": "ch-food-9",
+      "name": "精誠夜市高北木瓜牛乳與數不清臭豆腐",
+      "city": "彰化縣",
+      "district": "彰化市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "彰化規模最大的經典夜市，炭烤、蚵仔煎與古早味飲品一次網羅。",
+      "mapQuery": "彰化 精誠夜市"
+    },
+    {
+      "id": "ch-food-10",
+      "name": "鹿港第一市場夜晚小吃與生炒五味",
+      "city": "彰化縣",
+      "district": "鹿港鎮",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "鹿港夜食集散地，生炒五味羹、粉粿冰與炭烤海鮮攤位熱鬧滾滾。",
+      "mapQuery": "彰化 鹿港第一市場"
+    },
+    {
+      "id": "nan-food-1",
+      "name": "埔里胡國雄古早麵",
+      "city": "南投縣",
+      "district": "埔里鎮",
+      "mealTime": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "百年傳承切仔麵搭配紹興蛋與過貓，展現埔里甘甜山泉好水滋味。",
+      "mapQuery": "南投縣 埔里鎮 埔里胡國雄古早麵"
+    },
+    {
+      "id": "nan-food-2",
+      "name": "埔里蘇媽媽湯圓",
+      "city": "南投縣",
+      "district": "埔里鎮",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "繽紛天然蔬果色彩甜湯圓與鹹香鮮肉湯圓兼備，配肉燥飯都美味。",
+      "mapQuery": "南投縣 埔里鎮 埔里蘇媽媽湯圓"
+    },
+    {
+      "id": "nan-food-3",
+      "name": "Feeling18 巧克力工房",
+      "city": "南投縣",
+      "district": "埔里鎮",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "咖啡甜點",
+      "description": "埔里人氣手工生巧克力與義式冰淇淋名店，生吐司也超受歡迎。",
+      "mapQuery": "南投 埔里 18度C巧克力工房"
+    },
+    {
+      "id": "nan-food-4",
+      "name": "喝喝茶 Hohocha 日月潭紅茶廠",
+      "city": "南投縣",
+      "district": "魚池鄉",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "日式木質茶廠免費奉茶與阿薩姆茶葉蛋，雨天品台茶18號紅玉最享受。",
+      "mapQuery": "南投 魚池 喝喝茶 Hohocha"
+    },
+    {
+      "id": "nan-food-5",
+      "name": "日月潭伊達邵碼頭阿薩姆紅茶與小米麻糬",
+      "city": "南投縣",
+      "district": "魚池鄉",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "在地小吃",
+      "description": "湖畔老街必吃山豬肉刈包、年記高麗菜包與現泡日月潭紅玉紅茶。",
+      "mapQuery": "南投 日月潭 伊達邵老街"
+    },
+    {
+      "id": "nan-food-6",
+      "name": "清境魯媽媽雲南擺夷料理",
+      "city": "南投縣",
+      "district": "仁愛鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "高山景觀木屋大啖錦灑、椒麻雞與雲南大薄片，配壯麗山谷超滿足。",
+      "mapQuery": "南投縣 仁愛鄉 清境魯媽媽雲南擺夷料理"
+    },
+    {
+      "id": "nan-food-7",
+      "name": "竹山廟口米糕",
+      "city": "南投縣",
+      "district": "竹山鎮",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "連興宮旁老字號筒仔米糕淋上特製甜辣醬，配竹筍湯清爽在地。",
+      "mapQuery": "南投縣 竹山鎮 竹山廟口米糕"
+    },
+    {
+      "id": "nan-food-8",
+      "name": "日月潭碼頭休閒大飯店邵族風味餐",
+      "city": "南投縣",
+      "district": "魚池鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "室內湖景餐廳品嚐總統魚、刺蔥烘蛋與竹筒飯，不怕山區午後陣雨。",
+      "mapQuery": "南投 日月潭 水社碼頭 邵族風味餐廳"
+    },
+    {
+      "id": "nan-food-9",
+      "name": "草鞋墩人文觀光夜市",
+      "city": "南投縣",
+      "district": "草屯鎮",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "南投最具代表性的大型夜市，烤肉串、蒙古烤肉與炸物選擇超豐富。",
+      "mapQuery": "南投 草鞋墩人文觀光夜市"
+    },
+    {
+      "id": "nan-food-10",
+      "name": "埔里城假日夜市",
+      "city": "南投縣",
+      "district": "埔里鎮",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "週五週六限定山城夜市，埔里鹹油條、碳烤與平價牛排熱鬧必逛。",
+      "mapQuery": "南投 埔里城假日夜市"
+    },
+    {
+      "id": "yl-food-1",
+      "name": "北港阿豐油飯麵線糊",
+      "city": "雲林縣",
+      "district": "北港鎮",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "朝天宮旁獨特白麵線糊拌滷蛋白與蛋黃，配一碗油飯只要銅板價。",
+      "mapQuery": "雲林縣 北港鎮 北港阿豐油飯麵線糊"
+    },
+    {
+      "id": "yl-food-2",
+      "name": "北港老受鴨肉飯",
+      "city": "雲林縣",
+      "district": "北港鎮",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "軟嫩煙燻鴨肉絲鋪滿淋上鴨油滷汁的白飯，回鄉必吃「回鄉飯」。",
+      "mapQuery": "雲林縣 北港鎮 北港老受鴨肉飯"
+    },
+    {
+      "id": "yl-food-3",
+      "name": "斗六阿國獅魷魚嘴羹",
+      "city": "雲林縣",
+      "district": "斗六市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "滷得香Q入味的獨門魷魚嘴配清甜筍絲羹湯，斗六最具知名度名店。",
+      "mapQuery": "雲林縣 斗六市 斗六阿國獅魷魚嘴羹"
+    },
+    {
+      "id": "yl-food-4",
+      "name": "西螺琴連碗粿城",
+      "city": "雲林縣",
+      "district": "西螺鎮",
+      "mealTime": [
+        "breakfast",
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "西螺在來米炊製的綿密碗粿，搭濃香西螺黑豆醬油膏最迷人。",
+      "mapQuery": "雲林縣 西螺鎮 西螺琴連碗粿城"
+    },
+    {
+      "id": "yl-food-5",
+      "name": "虎尾唐山肉圓與王家當歸鴨肉麵線",
+      "city": "雲林縣",
+      "district": "虎尾鎮",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "濃郁藥膳香氣當歸鴨肉麵線配米血，虎尾小鎮必訪暖心老店。",
+      "mapQuery": "雲林 虎尾 王家當歸鴨肉麵線"
+    },
+    {
+      "id": "yl-food-6",
+      "name": "古坑巴登咖啡",
+      "city": "雲林縣",
+      "district": "古坑鄉",
+      "mealTime": [
+        "afternoon_tea",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "台灣咖啡原鄉經典莊園咖啡館，品嚐荷苞山手沖咖啡與鬆餅最愜意。",
+      "mapQuery": "雲林縣 古坑鄉 古坑巴登咖啡"
+    },
+    {
+      "id": "yl-food-7",
+      "name": "斗六長興圓仔冰",
+      "city": "雲林縣",
+      "district": "斗六市",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "三代傳承現煮手工彩色圓仔與燒麻糬，配黑糖刨冰甜香不膩。",
+      "mapQuery": "雲林縣 斗六市 斗六長興圓仔冰"
+    },
+    {
+      "id": "yl-food-8",
+      "name": "虎尾米多力休閒農莊景觀簡餐",
+      "city": "雲林縣",
+      "district": "虎尾鎮",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "綠意庭園與溫馨木質室內空間，提供手作小火鍋與雲林在地餐食。",
+      "mapQuery": "雲林 虎尾 廳長宿舍咖啡餐廳"
+    },
+    {
+      "id": "yl-food-9",
+      "name": "斗六人文觀光夜市",
+      "city": "雲林縣",
+      "district": "斗六市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "雲林規模最大的週末超人氣夜市，數百攤特色小吃與飲品一路逛不完。",
+      "mapQuery": "雲林 斗六人文觀光夜市"
+    },
+    {
+      "id": "yl-food-10",
+      "name": "虎尾拜五街夜市",
+      "city": "雲林縣",
+      "district": "虎尾鎮",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "每週五虎尾人必報到的在地夜市，炭烤、滷味與地瓜球人氣強強滾。",
+      "mapQuery": "雲林 虎尾夜市"
+    },
+    {
+      "id": "cyc-food-1",
+      "name": "東市場王家祖傳本產牛雜湯",
+      "city": "嘉義市",
+      "district": "東區",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "百年木造市場裡的大鍋清燉牛雜湯，現切溫體牛雜鮮甜還能免費續湯。",
+      "mapQuery": "嘉義市 東區 東市場王家祖傳本產牛雜湯"
+    },
+    {
+      "id": "cyc-food-2",
+      "name": "林聰明沙鍋魚頭中正總店",
+      "city": "嘉義市",
+      "district": "東區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "嘉義最具代表性的濃郁沙茶大骨熬煮沙鍋菜與酥炸大頭鰱魚頭。",
+      "mapQuery": "嘉義市 東區 林聰明沙鍋魚頭中正總店"
+    },
+    {
+      "id": "cyc-food-3",
+      "name": "民主火雞肉飯",
+      "city": "嘉義市",
+      "district": "東區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "油蔥酥與雞油黃金比例淋醬，嫩口火雞肉片配半熟荷包蛋超銷魂。",
+      "mapQuery": "嘉義市 東區 民主火雞肉飯"
+    },
+    {
+      "id": "cyc-food-4",
+      "name": "劉里長雞肉飯",
+      "city": "嘉義市",
+      "district": "東區",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "嘉義老牌人氣火雞肉飯，鹹香油蔥與粒粒分明米飯是在地早午餐經典。",
+      "mapQuery": "嘉義市 東區 劉里長雞肉飯"
+    },
+    {
+      "id": "cyc-food-5",
+      "name": "木更 Mugeneration 咖啡甜點",
+      "city": "嘉義市",
+      "district": "東區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "清水模極簡老屋咖啡空間，招牌瑪德蓮、戚風與手沖咖啡質感滿分。",
+      "mapQuery": "嘉義市 東區 木更 Mugeneration 咖啡甜點"
+    },
+    {
+      "id": "cyc-food-6",
+      "name": "御香屋葡萄柚綠茶",
+      "city": "嘉義市",
+      "district": "西區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "咖啡甜點",
+      "description": "圓環旁排隊傳奇手搖飲，滿滿新鮮葡萄柚果肉加話梅清爽無敵。",
+      "mapQuery": "嘉義 源興御香屋"
+    },
+    {
+      "id": "cyc-food-7",
+      "name": "霜空珈琲",
+      "city": "嘉義市",
+      "district": "西區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "日式老診所改造的靜謐木質咖啡館，甜點點心盤與鍋煮奶茶超療癒。",
+      "mapQuery": "嘉義市 西區 霜空珈琲"
+    },
+    {
+      "id": "cyc-food-8",
+      "name": "阿霞火雞肉飯",
+      "city": "嘉義市",
+      "district": "東區",
+      "mealTime": [
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "文化路深夜必吃名店，除了火雞肉飯，紅糟豬肉與粉腸拼盤也很出色。",
+      "mapQuery": "嘉義市 東區 阿霞火雞肉飯"
+    },
+    {
+      "id": "cyc-food-9",
+      "name": "文化路觀光夜市郭家雞肉飯與阿娥豆花",
+      "city": "嘉義市",
+      "district": "東區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "嘉義夜晚最熱鬧的美食大道，豆漿豆花、粿仔湯與方櫃仔滷味必吃。",
+      "mapQuery": "嘉義 文化路觀光夜市"
+    },
+    {
+      "id": "cyc-food-10",
+      "name": "嘉樂福觀光夜市炭烤與石頭餅",
+      "city": "嘉義市",
+      "district": "西區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "場地寬敞的在地人氣夜市，現炒蒙古烤肉、炸物與古早味飲品超齊全。",
+      "mapQuery": "嘉義 嘉樂福觀光夜市"
+    },
+    {
+      "id": "cyx-food-1",
+      "name": "民雄正宗民雄鵝肉亭",
+      "city": "嘉義縣",
+      "district": "民雄鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "火車站旁整排鵝肉名店代表，鹽水鵝肉鮮嫩多汁配米血與下水湯。",
+      "mapQuery": "嘉義縣 民雄鄉 民雄正宗民雄鵝肉亭"
+    },
+    {
+      "id": "cyx-food-2",
+      "name": "奮起湖阿良鐵支路便當",
+      "city": "嘉義縣",
+      "district": "竹崎鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "山城老街雙主菜紅糟排骨與烤雞腿便當，配筍乾與山菜超懷舊。",
+      "mapQuery": "嘉義縣 竹崎鄉 奮起湖阿良鐵支路便當"
+    },
+    {
+      "id": "cyx-food-3",
+      "name": "奮起湖百年檜木甜甜圈",
+      "city": "嘉義縣",
+      "district": "竹崎鄉",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "咖啡甜點",
+      "description": "山霧裡現烤出爐的丹麥酥皮脆皮甜甜圈，外酥內軟奶香迷人。",
+      "mapQuery": "嘉義縣 竹崎鄉 奮起湖百年檜木甜甜圈"
+    },
+    {
+      "id": "cyx-food-4",
+      "name": "民雄星巴克歐式教堂與慢靈魂咖啡",
+      "city": "嘉義縣",
+      "district": "民雄鄉",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "老屋自家烘焙慢靈魂咖啡館，配嘉義手作點心享受慢步調午後。",
+      "mapQuery": "嘉義 民雄 慢靈魂咖啡"
+    },
+    {
+      "id": "cyx-food-5",
+      "name": "東石修吳氏蚵捲",
+      "city": "嘉義縣",
+      "district": "東石鄉",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "產地直送肥美鮮蚵現包現炸，蚵仔煎、蚵仔酥與烤鮮蚵海味爆棚。",
+      "mapQuery": "嘉義縣 東石鄉 東石修吳氏蚵捲"
+    },
+    {
+      "id": "cyx-food-6",
+      "name": "布袋觀光漁市現煮海鮮",
+      "city": "嘉義縣",
+      "district": "布袋鎮",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "室內漁市代客料理與雙糕潤、巨無霸肉圓一次吃遍，遮風避雨最方便。",
+      "mapQuery": "嘉義 布袋觀光漁市"
+    },
+    {
+      "id": "cyx-food-7",
+      "name": "阿里山游芭絲鄒族風味餐廳",
+      "city": "嘉義縣",
+      "district": "阿里山鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "原木建築遠眺山谷，炭烤山豬肉、竹筒飯與現磨阿里山山葵必嚐。",
+      "mapQuery": "嘉義縣 阿里山鄉 阿里山游芭絲鄒族風味餐廳"
+    },
+    {
+      "id": "cyx-food-8",
+      "name": "新港鴨肉羹",
+      "city": "嘉義縣",
+      "district": "新港鄉",
+      "mealTime": [
+        "breakfast",
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "奉天宮前大火爆炒帶鍋氣的生炒鴨肉羹，微甜筍絲湯頭讓人一碗接一碗。",
+      "mapQuery": "嘉義縣 新港鄉 新港鴨肉羹"
+    },
+    {
+      "id": "cyx-food-9",
+      "name": "朴子夜市麻糬棟與潤餅",
+      "city": "嘉義縣",
+      "district": "朴子市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "每週六盛大開市的海線大型夜市，藥燉排骨、蚵仔煎與古早冰品雲集。",
+      "mapQuery": "嘉義 朴子夜市"
+    },
+    {
+      "id": "cyx-food-10",
+      "name": "民雄大士爺廟周邊與民雄夜市小吃",
+      "city": "嘉義縣",
+      "district": "民雄鄉",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "大學城旁平價高CP值夜市，炭烤雞排、章魚燒與木瓜牛奶超熱鬧。",
+      "mapQuery": "嘉義 民雄夜市"
+    },
+    {
+      "id": "tn-food-1",
+      "name": "六千泓佐土產牛肉",
+      "city": "台南市",
+      "district": "中西區",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "台南溫體牛肉湯傳奇名店，滾燙牛骨高湯沖出粉嫩鮮甜牛肉片。",
+      "mapQuery": "台南市 中西區 六千泓佐土產牛肉"
+    },
+    {
+      "id": "tn-food-2",
+      "name": "阿堂鹹粥",
+      "city": "台南市",
+      "district": "中西區",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "整片無刺煎虱目魚肚配土魠魚鮮美湯粥，最澎湃的府城古早早午餐。",
+      "mapQuery": "台南市 中西區 阿堂鹹粥"
+    },
+    {
+      "id": "tn-food-3",
+      "name": "阿明豬心冬粉",
+      "city": "台南市",
+      "district": "中西區",
+      "mealTime": [
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "米其林必比登推薦現燙脆嫩豬心與麻油腰只，蒜頭豬腳也是必點。",
+      "mapQuery": "台南市 中西區 阿明豬心冬粉"
+    },
+    {
+      "id": "tn-food-4",
+      "name": "富盛號碗粿",
+      "city": "台南市",
+      "district": "中西區",
+      "mealTime": [
+        "breakfast",
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "永樂市場七十年老店，深褐色黑碗粿料多彈牙，淋上蒜泥與甜醬油超絕。",
+      "mapQuery": "台南市 中西區 富盛號碗粿"
+    },
+    {
+      "id": "tn-food-5",
+      "name": "莉莉水果店",
+      "city": "台南市",
+      "district": "中西區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "孔廟對面老字號冰果室，當季愛文芒果冰與番茄切盤沾薑汁醬油最經典。",
+      "mapQuery": "台南市 中西區 莉莉水果店"
+    },
+    {
+      "id": "tn-food-6",
+      "name": "窄門咖啡",
+      "city": "台南市",
+      "district": "中西區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "穿過38公分寬神秘紅磚窄巷上樓的老宅咖啡館，雨天看孔廟綠蔭超迷人。",
+      "mapQuery": "台南市 中西區 窄門咖啡"
+    },
+    {
+      "id": "tn-food-7",
+      "name": "筑馨居無菜單台菜",
+      "city": "台南市",
+      "district": "中西區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "清朝百年老屋裡的古早味辦桌菜，東坡肉與手工豆花收服每位旅人。",
+      "mapQuery": "台南市 中西區 筑馨居無菜單台菜"
+    },
+    {
+      "id": "tn-food-8",
+      "name": "文章牛肉湯安平總店",
+      "city": "台南市",
+      "district": "安平區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "安平人氣牛肉湯空間寬敞舒適，招牌牛肉湯搭牛肉燥飯與芥蘭牛肉超滿足。",
+      "mapQuery": "台南市 安平區 文章牛肉湯安平總店"
+    },
+    {
+      "id": "tn-food-9",
+      "name": "花園夜市二師兄滷味與紅妃香腸大腸",
+      "city": "台南市",
+      "district": "北區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "南台灣最具代表性的巨型露天夜市，上百攤人氣小吃與遊戲攤超熱血。",
+      "mapQuery": "台南 花園夜市"
+    },
+    {
+      "id": "tn-food-10",
+      "name": "大東夜市延記臭豆腐與阿美芭樂",
+      "city": "台南市",
+      "district": "東區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "「大大武花大武花」經典週一二五夜市，小上海香酥雞與木瓜牛奶必買。",
+      "mapQuery": "台南 大東夜市"
+    },
+    {
+      "id": "kh-food-1",
+      "name": "興隆居湯包燒餅",
+      "city": "高雄市",
+      "district": "前金區",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "高雄老字號中式早餐排隊王，咬下會爆汁的高麗菜鮮肉湯包配燒餅油條。",
+      "mapQuery": "高雄市 前金區 興隆居湯包燒餅"
+    },
+    {
+      "id": "kh-food-2",
+      "name": "鴨肉珍",
+      "city": "高雄市",
+      "district": "鹽埕區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "米其林必比登推薦鹽埕老店，煙燻鴨肉切盤配濃郁肉燥鴨肉飯超涮嘴。",
+      "mapQuery": "高雄市 鹽埕區 鴨肉珍"
+    },
+    {
+      "id": "kh-food-3",
+      "name": "港園牛肉麵",
+      "city": "高雄市",
+      "district": "鹽埕區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "飄香一甲子的牛肉拌麵，Q彈寬麵裹滿豬油與牛肉原汁，加蒜泥更香。",
+      "mapQuery": "高雄市 鹽埕區 港園牛肉麵"
+    },
+    {
+      "id": "kh-food-4",
+      "name": "樺達奶茶鹽埕總店",
+      "city": "高雄市",
+      "district": "鹽埕區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "高雄經典不加冰塊老牌紅茶鮮奶茶，美容奶茶與益壽奶茶回甘順口。",
+      "mapQuery": "高雄市 鹽埕區 樺達奶茶鹽埕總店"
+    },
+    {
+      "id": "kh-food-5",
+      "name": "書店喫茶一二三亭",
+      "city": "高雄市",
+      "district": "鼓山區",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "哈瑪星百年日式料亭改造的書香咖啡屋，榻榻米窗邊配手沖與煎餅超放鬆。",
+      "mapQuery": "高雄市 鼓山區 書店喫茶一二三亭"
+    },
+    {
+      "id": "kh-food-6",
+      "name": "冬粉王",
+      "city": "高雄市",
+      "district": "鹽埕區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "彈牙冬粉配滑嫩腰子、豬舌與清甜高湯，在地人最常回訪的日常美味。",
+      "mapQuery": "高雄市 鹽埕區 冬粉王"
+    },
+    {
+      "id": "kh-food-7",
+      "name": "老新台菜十全店",
+      "city": "高雄市",
+      "district": "三民區",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "復古台式摩登氛圍的必比登推薦無菜單台菜，芋頭西米露是必喝收尾。",
+      "mapQuery": "高雄市 三民區 老新台菜十全店"
+    },
+    {
+      "id": "kh-food-8",
+      "name": "永心鳳茶同盟店",
+      "city": "高雄市",
+      "district": "三民區",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "復古時髦台茶沙龍，用高腳杯品台灣冷泡茶配剝皮辣椒雞與千層蛋糕。",
+      "mapQuery": "高雄市 三民區 永心鳳茶同盟店"
+    },
+    {
+      "id": "kh-food-9",
+      "name": "瑞豐夜市天使雞排與萬國牛排",
+      "city": "高雄市",
+      "district": "左營區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "高雄在地人最愛逛的超高人氣夜市，異國小吃、牛排與木瓜牛奶雲集。",
+      "mapQuery": "高雄 瑞豐夜市"
+    },
+    {
+      "id": "kh-food-10",
+      "name": "六合觀光夜市鄭老牌木瓜牛奶與海產粥",
+      "city": "高雄市",
+      "district": "新興區",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "捷運美麗島站步行即達，現打木瓜牛奶、胡椒餅與鮮美海產粥經典必訪。",
+      "mapQuery": "高雄 六合觀光夜市"
+    },
+    {
+      "id": "pt-food-1",
+      "name": "正老牌屏東肉圓",
+      "city": "屏東縣",
+      "district": "屏東市",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "南部清蒸肉圓代表，在來米軟嫩外皮搭紮實豬肉餡，淋蒜泥香菜最道地。",
+      "mapQuery": "屏東縣 屏東市 正老牌屏東肉圓"
+    },
+    {
+      "id": "pt-food-2",
+      "name": "萬巒海鴻飯店豬腳",
+      "city": "屏東縣",
+      "district": "萬巒鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "中藥滷汁慢燉的萬巒豬腳Q彈不油膩，蘸上獨門蒜蓉醬油膏超開胃。",
+      "mapQuery": "屏東縣 萬巒鄉 萬巒海鴻飯店豬腳"
+    },
+    {
+      "id": "pt-food-3",
+      "name": "東港華僑市場生魚片與旗魚黑輪",
+      "city": "屏東縣",
+      "district": "東港鎮",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "室內漁市場現切厚片鮪魚生魚片、雙糕潤與現炸包蛋旗魚黑輪一次滿足。",
+      "mapQuery": "屏東 東港華僑市場"
+    },
+    {
+      "id": "pt-food-4",
+      "name": "潮州燒冷冰正老牌",
+      "city": "屏東縣",
+      "district": "潮州鎮",
+      "mealTime": [
+        "afternoon_tea",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "圓環旁現煮熱騰騰芝麻花生湯圓與芋頭覆上細冰，冷熱交織超驚豔。",
+      "mapQuery": "屏東 潮州 阿倫冰店潮州燒冷冰"
+    },
+    {
+      "id": "pt-food-5",
+      "name": "勝利星村驛前大和咖啡館",
+      "city": "屏東縣",
+      "district": "屏東市",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "八十年日式旅社改建的復古美學咖啡館，雨天坐在老窗邊喝拿鐵最享受。",
+      "mapQuery": "屏東縣 屏東市 勝利星村驛前大和咖啡館"
+    },
+    {
+      "id": "pt-food-6",
+      "name": "恆春夥計鴨肉冬粉",
+      "city": "屏東縣",
+      "district": "恆春鎮",
+      "mealTime": [
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "恆春老街人氣煙燻滷味與鴨肉冬粉，配辣豆瓣醬越吃越刷嘴。",
+      "mapQuery": "屏東縣 恆春鎮 恆春夥計鴨肉冬粉"
+    },
+    {
+      "id": "pt-food-7",
+      "name": "恆春樹夏飲事老宅咖啡",
+      "city": "屏東縣",
+      "district": "恆春鎮",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "鳳凰木下的廢墟玻璃老屋咖啡館，光影優美且手工司康與布丁迷人。",
+      "mapQuery": "屏東縣 恆春鎮 恆春樹夏飲事老宅咖啡"
+    },
+    {
+      "id": "pt-food-8",
+      "name": "新園汕頭火鍋屏東總店",
+      "city": "屏東縣",
+      "district": "屏東市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "手工溫體霜降牛肉搭配扁魚大骨湯與自製沙茶醬，屏東火鍋界傳奇。",
+      "mapQuery": "屏東縣 屏東市 新園汕頭火鍋屏東總店"
+    },
+    {
+      "id": "pt-food-9",
+      "name": "屏東觀光夜市土魠魚羹與泡泡冰",
+      "city": "屏東縣",
+      "district": "屏東市",
+      "mealTime": [
+        "lunch",
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "從早開到晚的民族路老牌夜市，肉燥飯、上好肉粽與木瓜牛奶通通有。",
+      "mapQuery": "屏東觀光夜市"
+    },
+    {
+      "id": "pt-food-10",
+      "name": "墾丁大街夜市泰式料理與炭烤海鮮",
+      "city": "屏東縣",
+      "district": "恆春鎮",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "南國海風伴隨的熱情夜市，現烤大魷魚、QQ蛋奶與熱帶水果冰必逛。",
+      "mapQuery": "屏東 墾丁大街"
+    },
+    {
+      "id": "il-food-1",
+      "name": "正常鮮肉小湯包",
+      "city": "宜蘭縣",
+      "district": "宜蘭市",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "三星蔥與鮮豬肉現桿現包，皮薄透光咬開滿滿鮮甜蔥香湯汁。",
+      "mapQuery": "宜蘭縣 宜蘭市 正常鮮肉小湯包"
+    },
+    {
+      "id": "il-food-2",
+      "name": "蒜味肉羹",
+      "city": "宜蘭縣",
+      "district": "宜蘭市",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "滿滿新鮮蒜末融入濃稠柴魚勾芡湯頭，配紮實赤肉羹香氣爆棚。",
+      "mapQuery": "宜蘭 北門蒜味肉羹"
+    },
+    {
+      "id": "il-food-3",
+      "name": "礁溪甕窯雞",
+      "city": "宜蘭縣",
+      "district": "礁溪鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "龍眼木炭火烘烤的皮脆多汁放山全雞，沾雞油配免費竹筍湯最過癮。",
+      "mapQuery": "宜蘭縣 礁溪鄉 礁溪甕窯雞"
+    },
+    {
+      "id": "il-food-4",
+      "name": "礁溪柯氏蔥油餅",
+      "city": "宜蘭縣",
+      "district": "礁溪鄉",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "在地小吃",
+      "description": "半煎炸膨鬆酥脆外皮夾入滿滿三星蔥與半熟蛋，排隊必吃宜蘭小吃。",
+      "mapQuery": "宜蘭縣 礁溪鄉 礁溪柯氏蔥油餅"
+    },
+    {
+      "id": "il-food-5",
+      "name": "頭城阿宗芋冰城",
+      "city": "宜蘭縣",
+      "district": "頭城鎮",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "純食材古法製成綿密叭噗冰，芋頭、紅豆與花生三球組合香氣濃郁。",
+      "mapQuery": "宜蘭縣 頭城鎮 頭城阿宗芋冰城"
+    },
+    {
+      "id": "il-food-6",
+      "name": "滿山望海海景咖啡",
+      "city": "宜蘭縣",
+      "district": "頭城鎮",
+      "mealTime": [
+        "afternoon_tea",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "面向龜山島的白色玻璃海景咖啡館，雨天也能在室內靜賞太平洋浪花。",
+      "mapQuery": "宜蘭縣 頭城鎮 滿山望海海景咖啡"
+    },
+    {
+      "id": "il-food-7",
+      "name": "羅東林場肉羹",
+      "city": "宜蘭縣",
+      "district": "羅東鎮",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "羅東林業文化園區對面老字號，紮實肉塊配古早味濃羹湯平價滿足。",
+      "mapQuery": "宜蘭縣 羅東鎮 羅東林場肉羹"
+    },
+    {
+      "id": "il-food-8",
+      "name": "蘭城晶英紅樓中餐廳櫻桃霸王鴨",
+      "city": "宜蘭縣",
+      "district": "宜蘭市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "宜蘭最具名氣的櫻桃鴨五吃，脆皮鴨壽司入口即化令人驚豔。",
+      "mapQuery": "宜蘭 紅樓中餐廳 櫻桃鴨"
+    },
+    {
+      "id": "il-food-9",
+      "name": "羅東夜市阿灶伯當歸羊肉湯與包心粉圓",
+      "city": "宜蘭縣",
+      "district": "羅東鎮",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "宜蘭最熱鬧的必訪夜市，羊肉湯、三星蔥肉串與魏姐包心粉圓一次收集。",
+      "mapQuery": "宜蘭 羅東夜市"
+    },
+    {
+      "id": "il-food-10",
+      "name": "東門觀光夜市彭記蔥油餅與嘟好燒",
+      "city": "宜蘭縣",
+      "district": "宜蘭市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "高架橋下不怕細雨的在地夜市，香酥嘟好燒、龍鳳腿與搖搖冰超懷舊。",
+      "mapQuery": "宜蘭 東門觀光夜市"
+    },
+    {
+      "id": "hl-food-1",
+      "name": "廟口紅茶",
+      "city": "花蓮縣",
+      "district": "花蓮市",
+      "mealTime": [
+        "breakfast",
+        "afternoon_tea",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "鋼管流出的古早味紅茶與杏仁茶，配台式馬卡龍小西點與蛋餅超經典。",
+      "mapQuery": "花蓮縣 花蓮市 廟口紅茶"
+    },
+    {
+      "id": "hl-food-2",
+      "name": "公正包子店",
+      "city": "花蓮縣",
+      "district": "花蓮市",
+      "mealTime": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "微甜厚實手工麵皮包著多汁鮮肉餡，配酸辣湯與蒸餃銅板價超滿足。",
+      "mapQuery": "花蓮縣 花蓮市 公正包子店"
+    },
+    {
+      "id": "hl-food-3",
+      "name": "液香扁食",
+      "city": "花蓮縣",
+      "district": "花蓮市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "七十年老店只賣一味鮮肉扁食湯，皮薄餡香搭配芹菜油蔥清甜順口。",
+      "mapQuery": "花蓮縣 花蓮市 液香扁食"
+    },
+    {
+      "id": "hl-food-4",
+      "name": "玉里橋頭臭豆腐花蓮店",
+      "city": "花蓮縣",
+      "district": "花蓮市",
+      "mealTime": [
+        "afternoon_tea",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "三鍋油溫炸出極致酥脆臭豆腐，搭配蘿蔔絲、泡菜與九層塔清爽不膩。",
+      "mapQuery": "花蓮縣 花蓮市 玉里橋頭臭豆腐花蓮店"
+    },
+    {
+      "id": "hl-food-5",
+      "name": "定置漁場三代目",
+      "city": "花蓮縣",
+      "district": "花蓮市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "七星潭現撈魚骨熬製濃白膠原拉麵與炸鬼頭刀魚柳，海味滿點。",
+      "mapQuery": "花蓮縣 花蓮市 定置漁場三代目"
+    },
+    {
+      "id": "hl-food-6",
+      "name": "時光二手書店與周邊老屋咖啡",
+      "city": "花蓮縣",
+      "district": "花蓮市",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "花蓮市區溫潤日式木造老屋，喝杯手沖咖啡翻書躲雨最能感受慢活。",
+      "mapQuery": "花蓮 時光1939"
+    },
+    {
+      "id": "hl-food-7",
+      "name": "佳興冰果室",
+      "city": "花蓮縣",
+      "district": "新城鄉",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "帶皮現打的黃金比例酸甜檸檬汁名聞全台，什錦炒麵份量也超豪邁。",
+      "mapQuery": "花蓮縣 新城鄉 佳興冰果室"
+    },
+    {
+      "id": "hl-food-8",
+      "name": "月盧食堂梅子雞",
+      "city": "花蓮縣",
+      "district": "鳳林鎮",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "縱谷山腰日式景觀庭園品嚐碳烤梅子桶雞與客家菜，視野開闊迷人。",
+      "mapQuery": "花蓮縣 鳳林鎮 月盧食堂梅子雞"
+    },
+    {
+      "id": "hl-food-9",
+      "name": "東大門國際觀光夜市第一家烤肉與原住民一條街",
+      "city": "花蓮縣",
+      "district": "花蓮市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "結合福町、自強與原住民一條街的超大夜市，竹筒飯、烤山豬肉與果汁必吃。",
+      "mapQuery": "花蓮 東大門夜市"
+    },
+    {
+      "id": "hl-food-10",
+      "name": "炸彈蔥油餅黃車",
+      "city": "花蓮縣",
+      "district": "花蓮市",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "在地小吃",
+      "description": "復興街排隊名店，金黃酥脆油炸蔥油餅咬開爆漿半熟蛋超療癒。",
+      "mapQuery": "花蓮 炸彈蔥油餅 黃車"
+    },
+    {
+      "id": "tt-food-1",
+      "name": "明奎早餐店",
+      "city": "台東縣",
+      "district": "台東市",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "台東人氣老牌早餐店，淋上香濃煉乳的法式吐司與桂圓奶茶最受歡迎。",
+      "mapQuery": "台東縣 台東市 明奎早餐店"
+    },
+    {
+      "id": "tt-food-2",
+      "name": "榕樹下米苔目",
+      "city": "台東縣",
+      "district": "台東市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "滿滿會跳舞的柴魚片覆蓋彈牙米苔目，拌上香濃肉燥與特製辣椒醬。",
+      "mapQuery": "台東縣 台東市 榕樹下米苔目"
+    },
+    {
+      "id": "tt-food-3",
+      "name": "池上全美行池上飯包",
+      "city": "台東縣",
+      "district": "池上鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "木片便當盒盛裝晶瑩Q彈池上好米，配卜肉、燒肉與柴魚酥最經典。",
+      "mapQuery": "台東縣 池上鄉 池上全美行池上飯包"
+    },
+    {
+      "id": "tt-food-4",
+      "name": "大池豆皮店",
+      "city": "台東縣",
+      "district": "池上鄉",
+      "mealTime": [
+        "breakfast",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "柴燒古法現撈純手工豆皮煎得金黃酥脆，搭溫豆漿豆香撲鼻。",
+      "mapQuery": "台東縣 池上鄉 大池豆皮店"
+    },
+    {
+      "id": "tt-food-5",
+      "name": "藍蜻蜓速食專賣店",
+      "city": "台東縣",
+      "district": "台東市",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "台東限定台式炸雞傳奇，薄皮酥香雞翅雞腿配漢堡與地瓜薯條超懷舊。",
+      "mapQuery": "台東縣 台東市 藍蜻蜓速食專賣店"
+    },
+    {
+      "id": "tt-food-6",
+      "name": "薄荷巴黎咖啡館 Coffee House",
+      "city": "台東縣",
+      "district": "台東市",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "台東市區暖木質藝文老屋咖啡廳，手沖單品與每日手作戚風蛋糕都用心。",
+      "mapQuery": "台東縣 台東市 薄荷巴黎咖啡館 Coffee House"
+    },
+    {
+      "id": "tt-food-7",
+      "name": "都蘭海角咖啡與可可娜海景咖啡",
+      "city": "台東縣",
+      "district": "卑南鄉",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "南洋茅草風格臨海咖啡空間，賞太平洋海色喝冰拿鐵放空一整個下午。",
+      "mapQuery": "台東 卑南 可可娜咖啡"
+    },
+    {
+      "id": "tt-food-8",
+      "name": "原始部落山地美食",
+      "city": "台東縣",
+      "district": "卑南鄉",
+      "mealTime": [
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "木造原住民風味餐廳眺望台東夜景，桶仔雞、鹽烤魚與小米酒超澎湃。",
+      "mapQuery": "台東縣 卑南鄉 原始部落山地美食"
+    },
+    {
+      "id": "tt-food-9",
+      "name": "台東觀光夜市烤肉刈包與臭豆腐",
+      "city": "台東縣",
+      "district": "台東市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "正氣路週四至週六開市，林家臭豆腐、釋迦飲品與炭烤串燒人氣滿點。",
+      "mapQuery": "台東觀光夜市 正氣路"
+    },
+    {
+      "id": "tt-food-10",
+      "name": "四維夜市地瓜球與炭烤玉米",
+      "city": "台東縣",
+      "district": "台東市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "每週日台東人最愛逛的在地大夜市，平價牛排、滷味與炸物超熱鬧。",
+      "mapQuery": "台東 四維夜市"
+    },
+    {
+      "id": "ph-food-1",
+      "name": "文康商圈鐘記燒餅",
+      "city": "澎湖縣",
+      "district": "馬公市",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "澎湖早餐街排隊名店，老麵缸烤厚燒餅夾干貝蔥蛋或叉燒酥香十足。",
+      "mapQuery": "澎湖縣 馬公市 文康商圈鐘記燒餅"
+    },
+    {
+      "id": "ph-food-2",
+      "name": "北新橋牛雜湯",
+      "city": "澎湖縣",
+      "district": "馬公市",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "濃郁大骨清燉牛雜與溫體牛肉，配韭菜包與餡餅是澎湖早晨定番。",
+      "mapQuery": "澎湖縣 馬公市 北新橋牛雜湯"
+    },
+    {
+      "id": "ph-food-3",
+      "name": "小萍的店小管麵線",
+      "city": "澎湖縣",
+      "district": "西嶼鄉",
+      "mealTime": [
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "鯨魚洞旁招牌新鮮現燙小管麵線，還能免費品嚐澎湖海膽干貝醬。",
+      "mapQuery": "澎湖縣 西嶼鄉 小萍的店小管麵線"
+    },
+    {
+      "id": "ph-food-4",
+      "name": "馬路益燒肉飯",
+      "city": "澎湖縣",
+      "district": "馬公市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "厚切炸排骨與烤肉片鋪滿荷包蛋飯，配臭豆腐與花枝排超飽足。",
+      "mapQuery": "澎湖縣 馬公市 馬路益燒肉飯"
+    },
+    {
+      "id": "ph-food-5",
+      "name": "玉冠嫩仙草",
+      "city": "澎湖縣",
+      "district": "馬公市",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "咖啡甜點",
+      "description": "將整塊仙草冷凍刨成綿密仙草冰，配手工芋圓西米露消暑第一名。",
+      "mapQuery": "澎湖縣 馬公市 玉冠嫩仙草"
+    },
+    {
+      "id": "ph-food-6",
+      "name": "劉正港檸檬汁",
+      "city": "澎湖縣",
+      "district": "馬公市",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "咖啡甜點",
+      "description": "馬公老街必買連皮現榨新鮮檸檬汁，冰涼微酸超解渴。",
+      "mapQuery": "澎湖縣 馬公市 劉正港檸檬汁"
+    },
+    {
+      "id": "ph-food-7",
+      "name": "及林春咖啡館",
+      "city": "澎湖縣",
+      "district": "湖西鄉",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "林投沙灘樹林間的夢幻海景木屋咖啡廳，避暑躲雨兼看海超療癒。",
+      "mapQuery": "澎湖縣 湖西鄉 及林春咖啡館"
+    },
+    {
+      "id": "ph-food-8",
+      "name": "阿華漁村海鮮料理",
+      "city": "澎湖縣",
+      "district": "馬公市",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "馬公高評價無菜單海鮮合菜，現撈紅魽生魚片、金瓜米粉與海膽炒蛋必吃。",
+      "mapQuery": "澎湖縣 馬公市 阿華漁村海鮮料理"
+    },
+    {
+      "id": "ph-food-9",
+      "name": "清心飲食店",
+      "city": "澎湖縣",
+      "district": "西嶼鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "澎湖老字號海鮮名店，招牌炸大明蝦、生海膽與紫菜湯鮮度滿分。",
+      "mapQuery": "澎湖縣 西嶼鄉 清心飲食店"
+    },
+    {
+      "id": "ph-food-10",
+      "name": "中正路商圈夜市花枝丸與炭烤牡蠣",
+      "city": "澎湖縣",
+      "district": "馬公市",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "夜晚散步馬公中正路與菊島之星周邊，現炸花枝丸、黑糖糕與海風炭烤必吃。",
+      "mapQuery": "澎湖 馬公 中正路夜市"
+    },
+    {
+      "id": "km-food-1",
+      "name": "永春廣東粥",
+      "city": "金門縣",
+      "district": "金城鎮",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "米粒熬到化為濃滑米糜的無米粥，滿載肉丸、豬肝、魚丸與油條超經典。",
+      "mapQuery": "金門縣 金城鎮 永春廣東粥"
+    },
+    {
+      "id": "km-food-2",
+      "name": "和記百年油條",
+      "city": "金門縣",
+      "district": "金城鎮",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "outdoor",
+      "category": "在地小吃",
+      "description": "模範街旁百年老店，帶麵香紮實Q軟的金門油條蘸廣東粥最絕配。",
+      "mapQuery": "金門縣 金城鎮 和記百年油條"
+    },
+    {
+      "id": "km-food-3",
+      "name": "良金牧場工廠總店溫體酒糟牛肉麵",
+      "city": "金門縣",
+      "district": "金湖鎮",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "現沖金門高粱酒糟溫體牛肉麵，肉質粉嫩鮮甜，室內寬敞不怕風雨。",
+      "mapQuery": "金門縣 金湖鎮 良金牧場工廠總店溫體酒糟牛肉麵"
+    },
+    {
+      "id": "km-food-4",
+      "name": "記德海鮮餐廳",
+      "city": "金門縣",
+      "district": "金寧鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "金門人氣老牌海鮮館，招牌高粱嗆蟹、芋頭排骨與蚵仔麵線道地必嚐。",
+      "mapQuery": "金門縣 金寧鄉 記德海鮮餐廳"
+    },
+    {
+      "id": "km-food-5",
+      "name": "談天樓酒釀湯圓",
+      "city": "金門縣",
+      "district": "金湖鎮",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "超過一甲子的手工芝麻湯圓淋上微醺甜酒釀，冰熱皆宜暖胃又消暑。",
+      "mapQuery": "金門縣 金湖鎮 談天樓酒釀湯圓"
+    },
+    {
+      "id": "km-food-6",
+      "name": "浯日咖啡",
+      "city": "金門縣",
+      "district": "金城鎮",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "金門在地人氣文青咖啡廳，手沖咖啡搭配高粱提拉米蘇與司康很有特色。",
+      "mapQuery": "金門縣 金城鎮 浯日咖啡"
+    },
+    {
+      "id": "km-food-7",
+      "name": "閩式燒餅專賣店",
+      "city": "金門縣",
+      "district": "金沙鎮",
+      "mealTime": [
+        "breakfast",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "沙美老街必買多層酥皮鹹甜燒餅，剛出爐層層酥脆蔥香四溢。",
+      "mapQuery": "金門縣 金沙鎮 閩式燒餅專賣店"
+    },
+    {
+      "id": "km-food-8",
+      "name": "金道地小吃店蚵仔麵線",
+      "city": "金門縣",
+      "district": "金城鎮",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "水頭聚落古厝旁滿滿金門石蚵麵線與現炸酥脆蚵嗲，海味濃厚。",
+      "mapQuery": "金門縣 金城鎮 金道地小吃店蚵仔麵線"
+    },
+    {
+      "id": "km-food-9",
+      "name": "金城後浦模範街夜晚小吃與高粱蛋捲",
+      "city": "金門縣",
+      "district": "金城鎮",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "夜晚點燈後的紅磚拱廊老街，炭烤串燒、海蚵煎與毛澤東奶茶超好逛。",
+      "mapQuery": "金門 金城 模範街"
+    },
+    {
+      "id": "km-food-10",
+      "name": "莒光路貞節牌坊周邊夜市蚵嗲之家",
+      "city": "金門縣",
+      "district": "金城鎮",
+      "mealTime": [
+        "afternoon_tea",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "牌坊前現炸金門石蚵嗲、芝麻球與胡椒包，傍晚散步邊走邊吃最在地。",
+      "mapQuery": "金門 邱良功母節孝坊 蚵嗲之家"
+    },
+    {
+      "id": "lc-food-1",
+      "name": "獅子市場阿妹的店鼎邊糊",
+      "city": "連江縣",
+      "district": "南竿鄉",
+      "mealTime": [
+        "breakfast"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "介壽獅子市場二樓必吃馬祖傳統早餐，白帶魚湯底現淋米漿鼎邊糊鮮美無比。",
+      "mapQuery": "連江縣 南竿鄉 獅子市場阿妹的店鼎邊糊"
+    },
+    {
+      "id": "lc-food-2",
+      "name": "萬家香二店狗麵與餛飩",
+      "city": "連江縣",
+      "district": "南竿鄉",
+      "mealTime": [
+        "breakfast",
+        "lunch"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "手工擀製Q彈棍麵拌獨門麻醬與醋香，搭配皮薄鮮肉餛飩湯最地道。",
+      "mapQuery": "連江縣 南竿鄉 萬家香二店狗麵與餛飩"
+    },
+    {
+      "id": "lc-food-3",
+      "name": "比薩大王老酒麵線",
+      "city": "連江縣",
+      "district": "南竿鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "濃郁馬祖老酒煎荷包蛋淋在滑順麵線上，還有現炸紅糟鰻魚必點。",
+      "mapQuery": "連江縣 南竿鄉 比薩大王老酒麵線"
+    },
+    {
+      "id": "lc-food-4",
+      "name": "依嬤的店馬祖風味餐",
+      "city": "連江縣",
+      "district": "南竿鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "復興村石頭屋內品嚐紅糟炒飯、淡菜、地瓜餃與佛手等經典閩東風味菜。",
+      "mapQuery": "連江縣 南竿鄉 依嬤的店馬祖風味餐"
+    },
+    {
+      "id": "lc-food-5",
+      "name": "芹壁鏡沃小吃部老酒麵線",
+      "city": "連江縣",
+      "district": "北竿鄉",
+      "mealTime": [
+        "lunch",
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "在地小吃",
+      "description": "芹壁石頭古厝面對龜島無敵海景，一碗酒香四溢老酒麵線令人難忘。",
+      "mapQuery": "連江縣 北竿鄉 芹壁鏡沃小吃部老酒麵線"
+    },
+    {
+      "id": "lc-food-6",
+      "name": "夫人咖啡館",
+      "city": "連江縣",
+      "district": "南竿鄉",
+      "mealTime": [
+        "afternoon_tea",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "百年石屋老宅海景咖啡館，雨天喝杯冰滴咖啡配現烤鬆餅看霧海超浪漫。",
+      "mapQuery": "連江縣 南竿鄉 夫人咖啡館"
+    },
+    {
+      "id": "lc-food-7",
+      "name": "芹壁德順號咖啡海景茶屋",
+      "city": "連江縣",
+      "district": "北竿鄉",
+      "mealTime": [
+        "afternoon_tea"
+      ],
+      "weatherType": "indoor",
+      "category": "咖啡甜點",
+      "description": "北竿石頭山城裡的溫馨木質咖啡屋，甜點配海景讓旅途慢下來。",
+      "mapQuery": "馬祖 北竿 芹壁咖啡"
+    },
+    {
+      "id": "lc-food-8",
+      "name": "大眾飲食店",
+      "city": "連江縣",
+      "district": "南竿鄉",
+      "mealTime": [
+        "lunch",
+        "dinner"
+      ],
+      "weatherType": "indoor",
+      "category": "特色餐廳",
+      "description": "馬港天后宮前人氣老店，淡菜、炒魚麵、紅糟肉與炒竹蟶一次吃足。",
+      "mapQuery": "連江縣 南竿鄉 大眾飲食店"
+    },
+    {
+      "id": "lc-food-9",
+      "name": "超群繼光餅馬祖漢堡",
+      "city": "連江縣",
+      "district": "南竿鄉",
+      "mealTime": [
+        "breakfast",
+        "afternoon_tea"
+      ],
+      "weatherType": "outdoor",
+      "category": "在地小吃",
+      "description": "馬港街上炭香酥炸繼光餅夾蔥蛋與豬排，被譽為最道地的「馬祖漢堡」。",
+      "mapQuery": "連江縣 南竿鄉 超群繼光餅馬祖漢堡"
+    },
+    {
+      "id": "lc-food-10",
+      "name": "馬港夜市與介壽村海味燒烤小吃",
+      "city": "連江縣",
+      "district": "南竿鄉",
+      "mealTime": [
+        "dinner",
+        "night_market"
+      ],
+      "weatherType": "outdoor",
+      "category": "夜市美食",
+      "description": "夜晚吹著島嶼海風品嚐現烤淡菜、黃金地瓜餃與蟲弟餅感受馬祖夜色。",
+      "mapQuery": "馬祖 南竿 馬港商圈"
+    }
+  ]
+}

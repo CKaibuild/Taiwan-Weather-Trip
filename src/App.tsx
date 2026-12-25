@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Bookmark,
+  Calendar,
   Check,
   ChevronDown,
   Clock,
   CloudDrizzle,
   CloudRain,
   CloudSun,
+  Compass,
   Download,
   MapPin,
   Plus,
@@ -16,6 +18,7 @@ import {
   Shuffle,
   Sun,
   Thermometer,
+  Utensils,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -27,6 +30,7 @@ import {
   type RegionId,
   type SpotItem,
 } from './data/taiwanSpots';
+import { fetchFoodsDataset, type FoodItem } from './utils/foods';
 import { fetchSpotsDataset } from './utils/spots';
 import {
   fetchWeatherDataset,
@@ -49,12 +53,16 @@ import {
 } from './utils/pwa';
 import { AddCustomSpotModal } from './components/AddCustomSpotModal';
 import { BrandLogo } from './components/BrandLogo';
+import { DayTripPlanner } from './components/DayTripPlanner';
 import { FeaturedSpotlight } from './components/FeaturedSpotlight';
+import { FoodExplorer } from './components/FoodExplorer';
 import { ForecastTimeline } from './components/ForecastTimeline';
 import { ItineraryDrawer } from './components/ItineraryDrawer';
 import { PwaInstallModal } from './components/PwaInstallModal';
 import { SpotCard } from './components/SpotCard';
 import { SpotDetailModal } from './components/SpotDetailModal';
+
+type ExploreTab = 'spots' | 'foods' | 'day-trip';
 
 const STORAGE_KEY = 'sunny-rainy-taiwan-saved-spots-v1';
 const CUSTOM_SPOTS_STORAGE_KEY = 'sunny-rainy-taiwan-custom-spots-v1';
@@ -93,12 +101,16 @@ function loadCustomSpots(): SpotItem[] {
 }
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState<ExploreTab>('spots');
   const [selectedCityId, setSelectedCityId] = useState<CityId>('taipei');
   const [selectedRegionFilter, setSelectedRegionFilter] = useState<'all' | RegionId>('all');
   const [rainChance, setRainChance] = useState<number>(30);
   const [spotsData, setSpotsData] = useState<SpotItem[]>([]);
   const [spotsStatus, setSpotsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [spotsReloadKey, setSpotsReloadKey] = useState<number>(0);
+  const [foodsData, setFoodsData] = useState<FoodItem[]>([]);
+  const [foodsStatus, setFoodsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [foodsReloadKey, setFoodsReloadKey] = useState<number>(0);
   const [weatherData, setWeatherData] = useState<WeatherDatasetV2 | null>(null);
   const [weatherStatus, setWeatherStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(0);
@@ -172,6 +184,11 @@ export default function App() {
   );
 
   const currentDays = currentCityWeather?.days ?? [];
+  const selectedDay = useMemo(() => {
+    if (currentDays.length === 0) return null;
+    const safeIdx = Math.max(0, Math.min(selectedDayIndex, currentDays.length - 1));
+    return currentDays[safeIdx] ?? currentDays[0];
+  }, [currentDays, selectedDayIndex]);
   const weekendIndices = useMemo(
     () => findWeekendDayIndices(currentDays),
     [currentDays]
@@ -260,6 +277,33 @@ export default function App() {
       controller.abort();
     };
   }, [spotsReloadKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let isActive = true;
+
+    setFoodsStatus('loading');
+    fetchFoodsDataset(controller.signal)
+      .then((dataset) => {
+        if (!isActive) return;
+        setFoodsData(dataset.foods);
+        setFoodsStatus('ready');
+      })
+      .catch((error: unknown) => {
+        if (
+          !isActive ||
+          (error instanceof DOMException && error.name === 'AbortError')
+        ) {
+          return;
+        }
+        setFoodsStatus('error');
+      });
+
+    return () => {
+      isActive = false;
+      controller.abort();
+    };
+  }, [foodsReloadKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -705,7 +749,7 @@ export default function App() {
 
           <nav
             aria-label="主導覽"
-            className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex"
+            className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex"
           >
             <a
               href="#planner"
@@ -714,16 +758,25 @@ export default function App() {
               天氣設定
             </a>
             <a
-              href="#spots"
+              href="#explore-tabs"
+              onClick={() => setActiveTab('spots')}
               className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
             >
-              景點推薦
+              景點探索
             </a>
             <a
-              href="#tips"
+              href="#explore-tabs"
+              onClick={() => setActiveTab('foods')}
               className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
             >
-              打包建議
+              美食推薦
+            </a>
+            <a
+              href="#explore-tabs"
+              onClick={() => setActiveTab('day-trip')}
+              className="py-1 transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0"
+            >
+              一日遊排程
             </a>
             <a
               href="#cities"
@@ -1120,8 +1173,56 @@ export default function App() {
           </div>
         )}
 
-        {/* Main Attraction Cards Grid */}
-        <section id="spots" className="mt-10 scroll-mt-20 sm:mt-16 sm:scroll-mt-24">
+        {/* Primary Feature Switcher: 景點探索 | 美食推薦 | 一日遊排程 */}
+        <div
+          id="explore-tabs"
+          className="mt-8 scroll-mt-20 sm:mt-12 sm:scroll-mt-24"
+        >
+          <div
+            role="tablist"
+            aria-label="切換探索模式"
+            className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.18)] backdrop-blur-xs sm:inline-grid sm:w-auto"
+          >
+            {(
+              [
+                { id: 'spots' as const, label: '景點探索', icon: 'spots' as const },
+                { id: 'foods' as const, label: '美食推薦', icon: 'foods' as const },
+                { id: 'day-trip' as const, label: '一日遊排程', icon: 'day-trip' as const },
+              ] as const
+            ).map((tab) => {
+              const isTabActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isTabActive}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all whitespace-nowrap sm:px-5 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                    isTabActive
+                      ? isRainyMode
+                        ? 'bg-[#3B5B8C] text-white shadow-xs focus-visible:ring-[#3B5B8C]'
+                        : 'bg-[#0F766E] text-white shadow-xs focus-visible:ring-[#0F766E]'
+                      : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 focus-visible:ring-[#0F766E]'
+                  }`}
+                >
+                  {tab.icon === 'spots' ? (
+                    <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : tab.icon === 'foods' ? (
+                    <Utensils className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Tab 1: Main Attraction Cards Grid */}
+        {activeTab === 'spots' && (
+        <section id="spots" className="mt-6 scroll-mt-20 sm:mt-8 sm:scroll-mt-24">
           <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 md:flex-row md:items-end">
             <div>
               <p
@@ -1295,6 +1396,38 @@ export default function App() {
             </div>
           )}
         </section>
+        )}
+
+        {/* Tab 2: Local Food Recommendations */}
+        {activeTab === 'foods' && (
+          <div className="mt-6 sm:mt-8">
+            <FoodExplorer
+              cityName={currentCity.name}
+              foods={foodsData}
+              foodsStatus={foodsStatus}
+              rainChance={rainChance}
+              isRainyMode={isRainyMode}
+              activeSnapshot={activeSnapshot}
+              formattedForecastPeriod={formattedForecastPeriod}
+              onRetryFoodsFetch={() => setFoodsReloadKey((prev) => prev + 1)}
+            />
+          </div>
+        )}
+
+        {/* Tab 3: Weather-Aware 4-Stop Day Trip Planner */}
+        {activeTab === 'day-trip' && (
+          <div className="mt-6 sm:mt-8">
+            <DayTripPlanner
+              cityId={selectedCityId}
+              cityName={currentCity.name}
+              selectedDay={selectedDay}
+              spots={allSpots}
+              foods={foodsData}
+              fallbackRainChance={rainChance}
+              isRainyMode={isRainyMode}
+            />
+          </div>
+        )}
 
         {/* Weather-Adaptive Packing & Travel Tips */}
         <section id="tips" className="mt-14 scroll-mt-20 border-t border-slate-200/80 pt-10 sm:mt-20 sm:scroll-mt-24 sm:pt-12">
@@ -1511,7 +1644,7 @@ export default function App() {
           </div>
 
           <p className="mt-4 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
-            晴雨台灣 v1.0｜氣象資料每 3 小時自動更新
+            晴雨台灣 v2.0｜氣象資料每 3 小時自動更新
           </p>
         </div>
       </footer>
