@@ -371,7 +371,15 @@ export function MultiDayPlanner({
                   availableDates.map((d, idx) => (
                     <option key={d.date} value={d.date}>
                       {formatShortDate(d.date)}（{d.weekday}）
-                      {idx === 0 ? ' · 今天' : d.isWeekend ? ' · 週末' : ''}
+                      {idx === 0
+                        ? d.holidayName
+                          ? ` · 今天（${d.holidayName}）`
+                          : ' · 今天'
+                        : d.holidayName
+                          ? ` · ${d.holidayName}（休假）`
+                          : d.isWeekend
+                            ? ' · 週末'
+                            : ''}
                     </option>
                   ))
                 ) : (
@@ -516,11 +524,15 @@ export function MultiDayPlanner({
                     <span className="inline-flex items-center gap-1 text-sm font-bold text-slate-900 tabular-nums">
                       <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
                       {dateDisplay}
-                      {dayItem.isWeekend && (
+                      {dayItem.holidayName ? (
+                        <span className="ml-0.5 rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-900">
+                          {dayItem.holidayName} · 休假
+                        </span>
+                      ) : dayItem.isWeekend ? (
                         <span className="ml-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
                           週末
                         </span>
-                      )}
+                      ) : null}
                     </span>
 
                     {/* Per-Day Independent City Selector */}

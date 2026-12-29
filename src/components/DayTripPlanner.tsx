@@ -177,7 +177,11 @@ export function DayTripPlanner({
             <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
               連動上方 7 天日期軸 · {dateHeadline}
-              {selectedDay?.isWeekend ? '（週末）' : ''}
+              {selectedDay?.holidayName
+                ? `（${selectedDay.holidayName}・休假日）`
+                : selectedDay?.isWeekend
+                  ? '（週末）'
+                  : ''}
             </span>
             <span className="font-normal text-slate-400">
               · {selectedDay?.granularity === '3h' ? '逐 3 小時精細配對' : '日夜趨勢智慧配對'}

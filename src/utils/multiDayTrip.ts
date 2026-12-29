@@ -1,4 +1,5 @@
 import { CITIES, type CityId, type SpotItem } from '../data/taiwanSpots';
+import { getTaiwanHolidayInfo } from '../data/taiwanHolidays';
 import {
   buildAutoDayTrip,
   type DayTripEntry,
@@ -69,6 +70,8 @@ export interface ResolvedMultiDayItem {
   date: string;
   weekday: string;
   isWeekend: boolean;
+  isHoliday: boolean;
+  holidayName: string | null;
   cityId: CityId;
   cityName: string;
   config: MultiDayDayConfig;
@@ -114,10 +117,18 @@ function addDaysToIsoDate(isoDate: string, offsetDays: number): {
   date: string;
   weekday: string;
   isWeekend: boolean;
+  isHoliday: boolean;
+  holidayName: string | null;
 } {
   const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) {
-    return { date: '', weekday: '', isWeekend: false };
+    return {
+      date: '',
+      weekday: '',
+      isWeekend: false,
+      isHoliday: false,
+      holidayName: null,
+    };
   }
   const year = Number(match[1]);
   const month = Number(match[2]) - 1;
@@ -126,25 +137,41 @@ function addDaysToIsoDate(isoDate: string, offsetDays: number): {
   const y = dt.getUTCFullYear();
   const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
   const d = String(dt.getUTCDate()).padStart(2, '0');
+  const dateStr = `${y}-${m}-${d}`;
   const wdIdx = dt.getUTCDay();
+  const isWeekend = wdIdx === 0 || wdIdx === 6;
+  const holidayInfo = getTaiwanHolidayInfo(dateStr, isWeekend);
   return {
-    date: `${y}-${m}-${d}`,
+    date: dateStr,
     weekday: WEEKDAY_LABELS[wdIdx],
-    isWeekend: wdIdx === 0 || wdIdx === 6,
+    isWeekend,
+    isHoliday: holidayInfo.isHoliday,
+    holidayName: holidayInfo.holidayName,
   };
 }
 
 export function getAvailableForecastDates(
   weatherData: WeatherDatasetV2 | null
-): { date: string; weekday: string; isWeekend: boolean }[] {
+): {
+  date: string;
+  weekday: string;
+  isWeekend: boolean;
+  isHoliday: boolean;
+  holidayName: string | null;
+}[] {
   if (!weatherData) return [];
   const firstCity = Object.values(weatherData.cities)[0];
   if (!firstCity || firstCity.days.length === 0) return [];
-  return firstCity.days.map((d) => ({
-    date: d.date,
-    weekday: d.weekday,
-    isWeekend: d.isWeekend,
-  }));
+  return firstCity.days.map((d) => {
+    const holidayInfo = getTaiwanHolidayInfo(d.date, d.isWeekend);
+    return {
+      date: d.date,
+      weekday: d.weekday,
+      isWeekend: d.isWeekend,
+      isHoliday: d.isHoliday || holidayInfo.isHoliday,
+      holidayName: d.holidayName ?? holidayInfo.holidayName,
+    };
+  });
 }
 
 export function createDefaultMultiDayState(
@@ -328,7 +355,13 @@ export function resolveMultiDayPlans({
     const cityInfo = CITIES.find((c) => c.id === dayConfig.cityId) ?? CITIES[0];
     const computedCal = effectiveStartDate
       ? addDaysToIsoDate(effectiveStartDate, idx)
-      : { date: '', weekday: '', isWeekend: false };
+      : {
+          date: '',
+          weekday: '',
+          isWeekend: false,
+          isHoliday: false,
+          holidayName: null,
+        };
 
     const cityWeather = findCityWeather(weatherData, cityInfo.name);
     let matchedDay: DayForecast | null = null;
@@ -359,11 +392,22 @@ export function resolveMultiDayPlans({
       return foundOverride ? { ...stop, entry: foundOverride } : stop;
     });
 
+    const effectiveDate = matchedDay?.date ?? computedCal.date;
+    const effectiveIsWeekend = matchedDay?.isWeekend ?? computedCal.isWeekend;
+    const holidayInfo = effectiveDate
+      ? getTaiwanHolidayInfo(effectiveDate, effectiveIsWeekend)
+      : { isHoliday: effectiveIsWeekend, holidayName: null };
+    const effectiveHolidayName = matchedDay?.holidayName ?? holidayInfo.holidayName;
+    const effectiveIsHoliday =
+      matchedDay?.isHoliday ?? (effectiveIsWeekend || effectiveHolidayName !== null);
+
     const effectivePlan: DayTripPlan = {
       ...basePlan,
-      date: matchedDay?.date ?? computedCal.date,
+      date: effectiveDate,
       weekday: matchedDay?.weekday ?? computedCal.weekday,
-      isWeekend: matchedDay?.isWeekend ?? computedCal.isWeekend,
+      isWeekend: effectiveIsWeekend,
+      isHoliday: effectiveIsHoliday,
+      holidayName: effectiveHolidayName,
       stops: resolvedStops,
     };
 
@@ -397,6 +441,8 @@ export function resolveMultiDayPlans({
       date: effectivePlan.date,
       weekday: effectivePlan.weekday,
       isWeekend: effectivePlan.isWeekend,
+      isHoliday: effectivePlan.isHoliday,
+      holidayName: effectivePlan.holidayName,
       cityId: cityInfo.id,
       cityName: cityInfo.name,
       config: dayConfig,
@@ -437,8 +483,9 @@ export function formatMultiDayTripShareText(
   ];
 
   for (const item of resolvedDays) {
+    const holidaySuffix = item.holidayName ? `・${item.holidayName}` : '';
     const datePart = item.date
-      ? `${formatShortDate(item.date)}（${item.weekday}）`
+      ? `${formatShortDate(item.date)}（${item.weekday}${holidaySuffix}）`
       : '';
     const popPart =
       item.weatherSummary.maxPop !== null

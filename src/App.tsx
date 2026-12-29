@@ -35,7 +35,7 @@ import { fetchSpotsDataset } from './utils/spots';
 import {
   fetchWeatherDataset,
   findCityWeather,
-  findWeekendDayIndices,
+  findUpcomingHolidayBlock,
   formatActiveForecastLabel,
   formatUpdatedAt,
   getActiveForecastSnapshot,
@@ -201,8 +201,8 @@ export default function App() {
     const safeIdx = Math.max(0, Math.min(selectedDayIndex, currentDays.length - 1));
     return currentDays[safeIdx] ?? currentDays[0];
   }, [currentDays, selectedDayIndex]);
-  const weekendIndices = useMemo(
-    () => findWeekendDayIndices(currentDays),
+  const holidayBlock = useMemo(
+    () => findUpcomingHolidayBlock(currentDays),
     [currentDays]
   );
 
@@ -500,19 +500,17 @@ export default function App() {
     }
   };
 
-  const handleSelectWeekend = () => {
-    const { saturdayIndex, sundayIndex } = weekendIndices;
-    if (saturdayIndex !== null) {
-      if (selectedDayIndex === saturdayIndex && sundayIndex !== null) {
-        handleDayChange(sundayIndex);
-        return;
-      }
-      handleDayChange(saturdayIndex);
+  const handleSelectHolidayBlock = () => {
+    const { dayIndices, startIndex } = holidayBlock;
+    if (startIndex === null || dayIndices.length === 0) return;
+
+    const currentPos = dayIndices.indexOf(selectedDayIndex);
+    if (currentPos >= 0 && dayIndices.length > 1) {
+      const nextPos = (currentPos + 1) % dayIndices.length;
+      handleDayChange(dayIndices[nextPos]);
       return;
     }
-    if (sundayIndex !== null) {
-      handleDayChange(sundayIndex);
-    }
+    handleDayChange(startIndex);
   };
 
   const handleSlotChange = (nextSlotIndex: number) => {
@@ -1104,17 +1102,17 @@ export default function App() {
               </div>
             </div>
 
-            {/* 7-Day Date Strip + Weekend Quick Select + Adaptive 3h/12h Slot Switcher */}
+            {/* 7-Day Date Strip + Weekend/Holiday Quick Select + Adaptive 3h/12h Slot Switcher */}
             {hasLiveWeather && currentDays.length > 0 && (
               <ForecastTimeline
                 days={currentDays}
                 selectedDayIndex={selectedDayIndex}
                 selectedSlotIndex={selectedSlotIndex}
                 selectedPeriodPart={selectedPeriodPart}
-                weekendIndices={weekendIndices}
+                holidayBlock={holidayBlock}
                 isRainyMode={isRainyMode}
                 onSelectDay={handleDayChange}
-                onSelectWeekend={handleSelectWeekend}
+                onSelectHolidayBlock={handleSelectHolidayBlock}
                 onSelectSlot={handleSlotChange}
                 onSelectPeriodPart={handlePeriodPartChange}
               />
