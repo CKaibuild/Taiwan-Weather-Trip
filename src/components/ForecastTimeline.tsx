@@ -8,13 +8,14 @@ import {
   Moon,
   Sun,
 } from 'lucide-react';
+import { getShortHolidayBadge } from '../data/taiwanHolidays';
 import {
   estimatePopFromWx,
   formatShortDate,
   formatTempRange,
   type DayForecast,
+  type HolidayBlockInfo,
   type PeriodPart,
-  type WeekendIndices,
 } from '../utils/weather';
 
 interface ForecastTimelineProps {
@@ -22,10 +23,10 @@ interface ForecastTimelineProps {
   selectedDayIndex: number;
   selectedSlotIndex: number;
   selectedPeriodPart: PeriodPart;
-  weekendIndices: WeekendIndices;
+  holidayBlock: HolidayBlockInfo;
   isRainyMode: boolean;
   onSelectDay: (dayIndex: number) => void;
-  onSelectWeekend: () => void;
+  onSelectHolidayBlock: () => void;
   onSelectSlot: (slotIndex: number) => void;
   onSelectPeriodPart: (part: PeriodPart) => void;
 }
@@ -98,10 +99,10 @@ export function ForecastTimeline({
   selectedDayIndex,
   selectedSlotIndex,
   selectedPeriodPart,
-  weekendIndices,
+  holidayBlock,
   isRainyMode,
   onSelectDay,
-  onSelectWeekend,
+  onSelectHolidayBlock,
   onSelectSlot,
   onSelectPeriodPart,
 }: ForecastTimelineProps) {
@@ -111,11 +112,9 @@ export function ForecastTimeline({
 
   const safeDayIdx = Math.max(0, Math.min(selectedDayIndex, days.length - 1));
   const selectedDay = days[safeDayIdx];
-  const { saturdayIndex, sundayIndex } = weekendIndices;
-  const hasWeekend = saturdayIndex !== null || sundayIndex !== null;
-  const isViewingWeekend =
-    (saturdayIndex !== null && safeDayIdx === saturdayIndex) ||
-    (sundayIndex !== null && safeDayIdx === sundayIndex);
+  const { dayIndices: holidayIndices, startIndex: holidayStartIdx, primaryLabel } = holidayBlock;
+  const hasHolidayBlock = holidayStartIdx !== null && holidayIndices.length > 0;
+  const isViewingHolidayBlock = holidayIndices.includes(safeDayIdx);
 
   const activeBgClass = isRainyMode
     ? 'border-[#3B5B8C] bg-[#3B5B8C] text-white shadow-[0_8px_20px_-10px_rgba(59,91,140,0.55)]'
@@ -131,7 +130,7 @@ export function ForecastTimeline({
 
   return (
     <div className="mt-6 space-y-4 border-t border-slate-100 pt-5">
-      {/* Row 1: 7-Day Timeline Header + Weekend Quick Select */}
+      {/* Row 1: 7-Day Timeline Header + Weekend / Holiday Quick Select */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
@@ -143,66 +142,60 @@ export function ForecastTimeline({
           </span>
         </div>
 
-        {hasWeekend && (
+        {hasHolidayBlock && holidayStartIdx !== null && (
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={onSelectWeekend}
+              onClick={onSelectHolidayBlock}
               className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${activeFocusRing} ${
-                isViewingWeekend
+                isViewingHolidayBlock
                   ? activeBgClass
                   : 'border-amber-300/90 bg-amber-50 text-amber-900 hover:border-amber-400 hover:bg-amber-100/80'
               }`}
             >
               <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>本週末</span>
-              {saturdayIndex !== null && (
-                <span
-                  className={`font-mono text-[11px] tabular-nums ${
-                    isViewingWeekend ? 'text-white/85' : 'text-amber-700'
-                  }`}
-                >
-                  {formatShortDate(days[saturdayIndex].date)}
-                </span>
-              )}
+              <span>{primaryLabel}</span>
+              <span
+                className={`font-mono text-[11px] tabular-nums ${
+                  isViewingHolidayBlock ? 'text-white/85' : 'text-amber-700'
+                }`}
+              >
+                {formatShortDate(days[holidayStartIdx].date)}
+              </span>
             </button>
 
-            {isViewingWeekend &&
-              saturdayIndex !== null &&
-              sundayIndex !== null && (
-                <div
-                  role="group"
-                  aria-label="切換週六與週日"
-                  className="inline-flex items-center rounded-full border border-slate-200 bg-[#F8FAFB] p-0.5 text-[11px] font-semibold"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onSelectDay(saturdayIndex)}
-                    className={`min-h-[30px] rounded-full px-2.5 py-0.5 transition-colors whitespace-nowrap ${
-                      safeDayIdx === saturdayIndex
-                        ? isRainyMode
-                          ? 'bg-[#3B5B8C] text-white'
-                          : 'bg-[#0F766E] text-white'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    週六
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectDay(sundayIndex)}
-                    className={`min-h-[30px] rounded-full px-2.5 py-0.5 transition-colors whitespace-nowrap ${
-                      safeDayIdx === sundayIndex
-                        ? isRainyMode
-                          ? 'bg-[#3B5B8C] text-white'
-                          : 'bg-[#0F766E] text-white'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    週日
-                  </button>
-                </div>
-              )}
+            {isViewingHolidayBlock && holidayIndices.length >= 2 && (
+              <div
+                role="group"
+                aria-label="切換休假日日期"
+                className="inline-flex flex-wrap items-center rounded-full border border-slate-200 bg-[#F8FAFB] p-0.5 text-[11px] font-semibold"
+              >
+                {holidayIndices.map((dayIdx) => {
+                  const hDay = days[dayIdx];
+                  if (!hDay) return null;
+                  const shortHol = getShortHolidayBadge(hDay.holidayName);
+                  const pillLabel = shortHol
+                    ? `${shortHol}(${hDay.weekday.replace('週', '')})`
+                    : hDay.weekday;
+                  return (
+                    <button
+                      key={hDay.date}
+                      type="button"
+                      onClick={() => onSelectDay(dayIdx)}
+                      className={`min-h-[30px] rounded-full px-2.5 py-0.5 transition-colors whitespace-nowrap ${
+                        safeDayIdx === dayIdx
+                          ? isRainyMode
+                            ? 'bg-[#3B5B8C] text-white'
+                            : 'bg-[#0F766E] text-white'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {pillLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -216,8 +209,12 @@ export function ForecastTimeline({
         {days.map((day, idx) => {
           const isActive = idx === safeDayIdx;
           const shortDate = formatShortDate(day.date);
+          const isNationalHoliday = Boolean(day.holidayName);
+          const isDayOff = day.isHoliday || day.isWeekend;
+          const shortHoliday = getShortHolidayBadge(day.holidayName);
           const dayBadge =
-            idx === 0 ? '今天' : idx === 1 ? '明天' : day.isWeekend ? '週末' : null;
+            shortHoliday ??
+            (idx === 0 ? '今天' : idx === 1 ? '明天' : day.isWeekend ? '週末' : null);
           const tempText =
             day.minTemp !== null && day.maxTemp !== null
               ? `${day.minTemp}°–${day.maxTemp}°`
@@ -229,13 +226,16 @@ export function ForecastTimeline({
               type="button"
               role="tab"
               aria-selected={isActive}
+              title={day.holidayName ? `${day.date} ${day.holidayName}（國定休假日）` : undefined}
               onClick={() => onSelectDay(idx)}
               className={`group flex min-w-[104px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-3 text-left transition-all lg:min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${activeFocusRing} ${
                 isActive
                   ? activeBgClass
-                  : day.isWeekend
-                    ? 'border-amber-200/90 bg-amber-50/45 text-slate-800 hover:border-amber-300 hover:bg-amber-50/80'
-                    : 'border-slate-200/90 bg-[#F8FAFB] text-slate-800 hover:border-slate-300 hover:bg-white'
+                  : isNationalHoliday
+                    ? 'border-rose-200/90 bg-rose-50/55 text-slate-800 hover:border-rose-300 hover:bg-rose-50/85'
+                    : isDayOff
+                      ? 'border-amber-200/90 bg-amber-50/45 text-slate-800 hover:border-amber-300 hover:bg-amber-50/80'
+                      : 'border-slate-200/90 bg-[#F8FAFB] text-slate-800 hover:border-slate-300 hover:bg-white'
               }`}
             >
               <div className="flex items-center justify-between gap-1">
@@ -243,21 +243,25 @@ export function ForecastTimeline({
                   className={`text-xs font-semibold ${
                     isActive
                       ? 'text-white'
-                      : day.isWeekend
-                        ? 'text-amber-900'
-                        : 'text-slate-700'
+                      : isNationalHoliday
+                        ? 'text-rose-800'
+                        : isDayOff
+                          ? 'text-amber-900'
+                          : 'text-slate-700'
                   }`}
                 >
                   {day.weekday}
                 </span>
                 {dayBadge ? (
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none whitespace-nowrap ${
                       isActive
                         ? 'bg-white/20 text-white'
-                        : day.isWeekend
-                          ? 'bg-amber-200/70 text-amber-900'
-                          : 'bg-slate-200/70 text-slate-600'
+                        : isNationalHoliday
+                          ? 'bg-rose-200/80 text-rose-900'
+                          : isDayOff
+                            ? 'bg-amber-200/70 text-amber-900'
+                            : 'bg-slate-200/70 text-slate-600'
                     }`}
                   >
                     {dayBadge}

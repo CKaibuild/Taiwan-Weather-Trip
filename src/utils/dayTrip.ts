@@ -52,6 +52,8 @@ export interface DayTripPlan {
   date: string;
   weekday: string;
   isWeekend: boolean;
+  isHoliday: boolean;
+  holidayName: string | null;
   stops: DayTripStop[];
 }
 
@@ -453,6 +455,8 @@ export function buildAutoDayTrip({
     date: day?.date ?? '',
     weekday: day?.weekday ?? '',
     isWeekend: day?.isWeekend ?? false,
+    isHoliday: day?.isHoliday ?? (day?.isWeekend ?? false),
+    holidayName: day?.holidayName ?? null,
     stops,
   };
 }
@@ -503,8 +507,9 @@ const SLOT_SHORT_LABELS: Record<DayTripSlotKey, string> = {
  * plain-text summary with zero verbose URLs.
  */
 export function formatDayTripShareText(plan: DayTripPlan): string {
+  const holidaySuffix = plan.holidayName ? `・${plan.holidayName}` : '';
   const dateLabel = plan.date
-    ? `${formatShortDate(plan.date)}（${plan.weekday}）`
+    ? `${formatShortDate(plan.date)}（${plan.weekday}${holidaySuffix}）`
     : '精選一日遊';
 
   const pops = plan.stops.map((s) => s.weather.pop ?? s.weather.effectivePop);

@@ -47,6 +47,85 @@ SPOTS_PATH = PROJECT_ROOT / "public" / "spots.json"
 WEEKDAY_LABELS = ("週一", "週二", "週三", "週四", "週五", "週六", "週日")
 EMPTY_TOKENS = {"", "-", "--", "—", "n/a", "na", "null", "none"}
 
+# Official Taiwan national holidays & makeup holidays (行政院人事行政總處 115–116 年辦公日曆表)
+TAIWAN_NATIONAL_HOLIDAYS: dict[str, str] = {
+    # 2026（民國 115 年）
+    "2026-01-01": "元旦",
+    "2026-02-15": "小年夜",
+    "2026-02-16": "農曆除夕",
+    "2026-02-17": "春節初一",
+    "2026-02-18": "春節初二",
+    "2026-02-19": "春節初三",
+    "2026-02-20": "春節補假",
+    "2026-02-27": "和平紀念日補假",
+    "2026-02-28": "和平紀念日",
+    "2026-04-03": "兒童節補假",
+    "2026-04-04": "兒童節",
+    "2026-04-05": "清明節",
+    "2026-04-06": "清明節補假",
+    "2026-05-01": "勞動節",
+    "2026-06-19": "端午節",
+    "2026-09-25": "中秋節",
+    "2026-09-28": "教師節",
+    "2026-10-09": "國慶日補假",
+    "2026-10-10": "國慶日",
+    "2026-10-25": "光復節",
+    "2026-10-26": "光復節補假",
+    "2026-12-25": "行憲紀念日",
+    # 2027（民國 116 年）
+    "2027-01-01": "元旦",
+    "2027-02-04": "小年夜",
+    "2027-02-05": "農曆除夕",
+    "2027-02-06": "春節初一",
+    "2027-02-07": "春節初二",
+    "2027-02-08": "春節初三",
+    "2027-02-09": "春節補假",
+    "2027-02-10": "春節補假",
+    "2027-02-28": "和平紀念日",
+    "2027-03-01": "和平紀念日補假",
+    "2027-04-04": "兒童節",
+    "2027-04-05": "清明節",
+    "2027-04-06": "兒童節補假",
+    "2027-04-30": "勞動節補假",
+    "2027-05-01": "勞動節",
+    "2027-06-09": "端午節",
+    "2027-09-15": "中秋節",
+    "2027-09-28": "教師節",
+    "2027-10-10": "國慶日",
+    "2027-10-11": "國慶日補假",
+    "2027-10-25": "光復節",
+    "2027-12-24": "行憲紀念日補假",
+    "2027-12-25": "行憲紀念日",
+    "2027-12-31": "元旦補假",
+}
+
+FIXED_SOLAR_HOLIDAYS: dict[str, str] = {
+    "01-01": "元旦",
+    "02-28": "和平紀念日",
+    "04-04": "兒童節",
+    "05-01": "勞動節",
+    "09-28": "教師節",
+    "10-10": "國慶日",
+    "10-25": "光復節",
+    "12-25": "行憲紀念日",
+}
+
+COVERED_HOLIDAY_YEARS = {2026, 2027}
+
+
+def get_taiwan_holiday_name(date_str: str) -> str | None:
+    """Return official Taiwan national holiday name for YYYY-MM-DD, or None."""
+    if date_str in TAIWAN_NATIONAL_HOLIDAYS:
+        return TAIWAN_NATIONAL_HOLIDAYS[date_str]
+    match = re.match(r"^(\d{4})-(\d{2}-\d{2})$", date_str)
+    if not match:
+        return None
+    year = int(match.group(1))
+    if year in COVERED_HOLIDAY_YEARS:
+        return None
+    return FIXED_SOLAR_HOLIDAYS.get(match.group(2))
+
+
 # Standard north-to-south, east, and offshore island ordering, aligned with public/spots.json.
 CITY_ORDER = [
     "基隆市",
@@ -557,6 +636,8 @@ def _build_city_days(
         weekday_idx = date_obj.weekday()
         weekday = WEEKDAY_LABELS[weekday_idx]
         is_weekend = weekday_idx in (5, 6)
+        holiday_name = get_taiwan_holiday_name(date_str)
+        is_holiday = is_weekend or (holiday_name is not None)
 
         day_slots = slots_by_date.get(date_str) or []
         day_periods = periods_by_date.get(date_str) or {"day": None, "night": None}
@@ -583,6 +664,8 @@ def _build_city_days(
                     "date": date_str,
                     "weekday": weekday,
                     "isWeekend": is_weekend,
+                    "isHoliday": is_holiday,
+                    "holidayName": holiday_name,
                     "minTemp": min_temp,
                     "maxTemp": max_temp,
                     "maxPop": max_pop,
@@ -607,6 +690,8 @@ def _build_city_days(
                     "date": date_str,
                     "weekday": weekday,
                     "isWeekend": is_weekend,
+                    "isHoliday": is_holiday,
+                    "holidayName": holiday_name,
                     "minTemp": min_temp,
                     "maxTemp": max_temp,
                     "maxPop": max_pop,

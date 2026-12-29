@@ -426,6 +426,54 @@ class TestFetchWeatherV2(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             fw.build_weather_v2_dataset(partial_3h, partial_12h)
 
+    def test_taiwan_national_holidays_classified_as_holidays(self) -> None:
+        # 2026-12-29 (Tue) through 2027-01-04 (Mon) includes 2027-01-01 (Fri, 元旦)
+        base = datetime(2026, 12, 29, 0, 0, 0, tzinfo=fw.TAIWAN_TZ)
+        payload_3h, payload_12h = _make_dual_payloads(base_date=base)
+        dataset = fw.build_weather_v2_dataset(payload_3h, payload_12h)
+        days = dataset["cities"]["台北市"]["days"]
+
+        # 2026-12-29 (Tue): regular weekday
+        self.assertEqual(days[0]["date"], "2026-12-29")
+        self.assertFalse(days[0]["isWeekend"])
+        self.assertFalse(days[0]["isHoliday"])
+        self.assertIsNone(days[0]["holidayName"])
+
+        # 2027-01-01 (Fri): 元旦 national holiday -> isHoliday=True even though Friday
+        jan1 = next(d for d in days if d["date"] == "2027-01-01")
+        self.assertEqual(jan1["weekday"], "週五")
+        self.assertFalse(jan1["isWeekend"])
+        self.assertTrue(jan1["isHoliday"])
+        self.assertEqual(jan1["holidayName"], "元旦")
+
+        # 2027-01-02 (Sat): regular weekend -> isHoliday=True, holidayName=None
+        jan2 = next(d for d in days if d["date"] == "2027-01-02")
+        self.assertTrue(jan2["isWeekend"])
+        self.assertTrue(jan2["isHoliday"])
+        self.assertIsNone(jan2["holidayName"])
+
+        # 2026-12-25 (Fri, 行憲紀念日) & 2027-03-01 (Mon, 和平紀念日補假)
+        self.assertEqual(fw.get_taiwan_holiday_name("2026-12-25"), "行憲紀念日")
+        self.assertEqual(fw.get_taiwan_holiday_name("2027-03-01"), "和平紀念日補假")
+        self.assertEqual(fw.get_taiwan_holiday_name("2027-12-31"), "元旦補假")
+        self.assertIsNone(fw.get_taiwan_holiday_name("2026-12-30"))
+
+    def test_python_and_typescript_holiday_tables_match_exactly(self) -> None:
+        ts_path = fw.PROJECT_ROOT / "src" / "data" / "taiwanHolidays.ts"
+        ts_text = ts_path.read_text(encoding="utf-8")
+        import re
+
+        block_match = re.search(
+            r"TAIWAN_NATIONAL_HOLIDAYS:\s*Record<string,\s*string>\s*=\s*\{(.*?)\};",
+            ts_text,
+            re.S,
+        )
+        self.assertIsNotNone(block_match)
+        ts_entries = dict(
+            re.findall(r"'(\d{4}-\d{2}-\d{2})':\s*'([^']+)'", block_match.group(1))
+        )
+        self.assertEqual(ts_entries, fw.TAIWAN_NATIONAL_HOLIDAYS)
+
 
 if __name__ == "__main__":
     unittest.main()

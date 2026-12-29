@@ -1,4 +1,5 @@
 import type { SpotItem } from '../data/taiwanSpots';
+import { getTaiwanHolidayInfo } from '../data/taiwanHolidays';
 
 export type ForecastGranularity = '3h' | '12h';
 export type PeriodPart = 'day' | 'night';
@@ -27,6 +28,8 @@ export interface DayForecast {
   date: string;
   weekday: string;
   isWeekend: boolean;
+  isHoliday: boolean;
+  holidayName: string | null;
   minTemp: number | null;
   maxTemp: number | null;
   maxPop: number | null;
@@ -55,6 +58,8 @@ export interface ActiveForecastSnapshot {
   date: string;
   weekday: string;
   isWeekend: boolean;
+  isHoliday: boolean;
+  holidayName: string | null;
   granularity: ForecastGranularity;
   timeLabel: string;
   startTime: string;
@@ -72,6 +77,13 @@ export interface ActiveForecastSnapshot {
 export interface WeekendIndices {
   saturdayIndex: number | null;
   sundayIndex: number | null;
+}
+
+export interface HolidayBlockInfo {
+  dayIndices: number[];
+  startIndex: number | null;
+  isLongWeekend: boolean;
+  primaryLabel: string;
 }
 
 /**
@@ -183,10 +195,21 @@ function parseDayForecast(raw: unknown): DayForecast | null {
   const granularity: ForecastGranularity =
     record.granularity === '3h' && rawSlots.length > 0 ? '3h' : '12h';
 
+  const holidayInfo = getTaiwanHolidayInfo(
+    date,
+    typeof record.isWeekend === 'boolean' ? record.isWeekend : undefined
+  );
+  const rawHolidayName = parseNonEmptyStr(record.holidayName);
+  const holidayName = rawHolidayName || holidayInfo.holidayName;
+  const isHoliday =
+    Boolean(record.isHoliday) || holidayInfo.isHoliday || holidayName !== null;
+
   const base: DayForecast = {
     date,
     weekday: parseNonEmptyStr(record.weekday),
-    isWeekend: Boolean(record.isWeekend),
+    isWeekend: holidayInfo.isWeekend,
+    isHoliday,
+    holidayName,
     minTemp: parseNullableInt(record.minTemp),
     maxTemp: parseNullableInt(record.maxTemp),
     maxPop: parseNullablePop(record.maxPop),
@@ -370,6 +393,56 @@ export function findWeekendDayIndices(days: DayForecast[]): WeekendIndices {
   };
 }
 
+/**
+ * Locate the nearest upcoming contiguous holiday block (including Taiwan national
+ * holidays + adjacent weekend days, e.g. 1/1 Fri 元旦 + 1/2 Sat + 1/3 Sun)
+ * for the quick-select button ("本週連假" / "本週休假" / "本週末").
+ */
+export function findUpcomingHolidayBlock(days: DayForecast[]): HolidayBlockInfo {
+  if (days.length === 0) {
+    return {
+      dayIndices: [],
+      startIndex: null,
+      isLongWeekend: false,
+      primaryLabel: '本週末',
+    };
+  }
+
+  const firstHolidayIdx = days.findIndex((d) => d.isHoliday || d.isWeekend);
+  if (firstHolidayIdx < 0) {
+    return {
+      dayIndices: [],
+      startIndex: null,
+      isLongWeekend: false,
+      primaryLabel: '本週末',
+    };
+  }
+
+  const block: number[] = [];
+  for (let i = firstHolidayIdx; i < days.length; i += 1) {
+    if (days[i].isHoliday || days[i].isWeekend) {
+      block.push(i);
+    } else {
+      break;
+    }
+  }
+
+  const hasNationalHoliday = block.some((i) => Boolean(days[i].holidayName));
+  const isLongWeekend = block.length >= 3;
+  const primaryLabel = isLongWeekend
+    ? '本週連假'
+    : hasNationalHoliday
+      ? '本週休假'
+      : '本週末';
+
+  return {
+    dayIndices: block,
+    startIndex: block[0] ?? null,
+    isLongWeekend,
+    primaryLabel,
+  };
+}
+
 function getSlotTimeOfDay(startTime: string, label: string): TimeOfDayBucket {
   const hourMatch = startTime.match(/[T ](\d{2}):/) ?? label.match(/^(\d{2})-/);
   const hour = hourMatch ? Number(hourMatch[1]) : 9;
@@ -414,6 +487,8 @@ export function getActiveForecastSnapshot(
       date: day.date,
       weekday: day.weekday,
       isWeekend: day.isWeekend,
+      isHoliday: day.isHoliday,
+      holidayName: day.holidayName,
       granularity: '3h',
       timeLabel: slot.label,
       startTime: slot.startTime,
@@ -454,6 +529,8 @@ export function getActiveForecastSnapshot(
     date: day.date,
     weekday: day.weekday,
     isWeekend: day.isWeekend,
+    isHoliday: day.isHoliday,
+    holidayName: day.holidayName,
     granularity: '12h',
     timeLabel: actualPart === 'day' ? '白天 06-18' : '晚上 18-06',
     startTime: chosenPeriod?.startTime ?? '',
