@@ -5,10 +5,19 @@ export interface SpotsDataset {
   totalCities: number;
   totalSpots: number;
   spotsPerMode: number;
+  realPhotoCount: number;
   spots: SpotItem[];
 }
 
 const VALID_MODES = new Set<WeatherMode>(['outdoor', 'indoor']);
+
+/**
+ * Check whether an image URL points to an external HTTP(S) real photograph.
+ */
+export function isExternalImageUrl(url: string | undefined | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  return /^https?:\/\//i.test(url.trim());
+}
 
 /**
  * Build a GitHub Pages-compatible URL for public/spots.json.
@@ -51,7 +60,7 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-function parseSpotItem(raw: unknown): SpotItem | null {
+export function parseSpotItem(raw: unknown): SpotItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const item = raw as Record<string, unknown>;
 
@@ -67,7 +76,7 @@ function parseSpotItem(raw: unknown): SpotItem | null {
 
   const mode = item.mode as WeatherMode;
 
-  return {
+  const parsed: SpotItem = {
     id: item.id.trim(),
     cityId: item.cityId.trim() as CityId,
     cityName: item.cityName.trim(),
@@ -101,6 +110,18 @@ function parseSpotItem(raw: unknown): SpotItem | null {
     imageUrl: isNonEmptyString(item.imageUrl) ? item.imageUrl.trim() : '',
     imageAlt: isNonEmptyString(item.imageAlt) ? item.imageAlt.trim() : item.name.trim(),
   };
+
+  if (isNonEmptyString(item.fallbackImageUrl)) {
+    parsed.fallbackImageUrl = item.fallbackImageUrl.trim();
+  }
+  if (isNonEmptyString(item.imageSource)) {
+    parsed.imageSource = item.imageSource.trim();
+  }
+  if (typeof item.isCurated === 'boolean') {
+    parsed.isCurated = item.isCurated;
+  }
+
+  return parsed;
 }
 
 export async function fetchSpotsDataset(
@@ -134,6 +155,9 @@ export async function fetchSpotsDataset(
   }
 
   const citySet = new Set(spots.map((s) => s.cityId));
+  const computedRealPhotoCount = spots.filter((s) =>
+    isExternalImageUrl(s.imageUrl)
+  ).length;
 
   return {
     updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt : '',
@@ -143,6 +167,11 @@ export async function fetchSpotsDataset(
       typeof record.spotsPerMode === 'number' && Number.isFinite(record.spotsPerMode)
         ? record.spotsPerMode
         : 10,
+    realPhotoCount:
+      typeof record.realPhotoCount === 'number' &&
+      Number.isFinite(record.realPhotoCount)
+        ? record.realPhotoCount
+        : computedRealPhotoCount,
     spots,
   };
 }

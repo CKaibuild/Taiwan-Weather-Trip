@@ -48,6 +48,8 @@ export function SpotCard({
       >
         <SpotImage
           src={spot.imageUrl}
+          fallbackSrc={spot.fallbackImageUrl}
+          imageSource={spot.imageSource}
           alt={spot.imageAlt}
           title={spot.name}
           mode={spot.mode}

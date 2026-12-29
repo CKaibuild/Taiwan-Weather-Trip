@@ -32,8 +32,13 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip && pip install requests python-dotenv
 
-      - name: Run Python weather parser unit tests
+      - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
+
+      - name: Sync 1,000+ spots & real photos (if not yet enriched)
+        run: |
+          python scripts/sync_spots_media.py --target-total 1100 --if-needed || \
+            echo "::warning::Spot media sync encountered a transient error; continuing with committed public/spots.json."
 
       - name: Fetch latest CWA 7-day hybrid weather forecast (v2)
         env:

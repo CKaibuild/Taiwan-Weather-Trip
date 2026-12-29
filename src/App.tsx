@@ -15,6 +15,7 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
+  Search,
   Shuffle,
   Sun,
   Thermometer,
@@ -152,6 +153,8 @@ export default function App() {
     wasSaved: boolean;
   } | null>(null);
   const [drawNonce, setDrawNonce] = useState<number>(0);
+  const [spotSearchQuery, setSpotSearchQuery] = useState<string>('');
+  const [visibleSpotLimit, setVisibleSpotLimit] = useState<number>(12);
 
   const drawTimerRef = useRef<number | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
@@ -234,6 +237,28 @@ export default function App() {
     );
     return sortSpotsForSlot(filtered, activeSnapshot?.timeOfDay ?? 'day');
   }, [allSpots, selectedCityId, activeMode, activeSnapshot?.timeOfDay]);
+
+  const filteredVisibleSpots = useMemo(() => {
+    const q = spotSearchQuery.trim().toLowerCase();
+    if (!q) return visibleSpots;
+    return visibleSpots.filter(
+      (spot) =>
+        spot.name.toLowerCase().includes(q) ||
+        spot.district.toLowerCase().includes(q) ||
+        spot.category.toLowerCase().includes(q) ||
+        spot.summary.toLowerCase().includes(q)
+    );
+  }, [visibleSpots, spotSearchQuery]);
+
+  const displayedSpots = useMemo(
+    () => filteredVisibleSpots.slice(0, visibleSpotLimit),
+    [filteredVisibleSpots, visibleSpotLimit]
+  );
+
+  useEffect(() => {
+    setSpotSearchQuery('');
+    setVisibleSpotLimit(12);
+  }, [selectedCityId, activeMode]);
 
   const featuredSpot = useMemo(
     () => visibleSpots.find((spot) => spot.id === featuredSpotId) ?? null,
@@ -1401,6 +1426,43 @@ export default function App() {
             </div>
           )}
 
+          {visibleSpots.length > 0 && (
+            <div className="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full sm:max-w-sm">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={spotSearchQuery}
+                  onChange={(e) => {
+                    setSpotSearchQuery(e.target.value);
+                    setVisibleSpotLimit(12);
+                  }}
+                  placeholder={`搜尋${currentCity.name}景點名稱、區域或類型…`}
+                  aria-label={`搜尋${currentCity.name}景點`}
+                  className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
+                />
+                {spotSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSpotSearchQuery('')}
+                    aria-label="清除景點搜尋"
+                    className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <p className="text-xs tabular-nums text-slate-500">
+                {spotSearchQuery.trim()
+                  ? `符合「${spotSearchQuery.trim()}」共 ${filteredVisibleSpots.length} 個景點`
+                  : `顯示 ${displayedSpots.length} / ${filteredVisibleSpots.length} 個景點`}
+              </p>
+            </div>
+          )}
+
           {spotsStatus === 'loading' && visibleSpots.length === 0 ? (
             <div
               aria-live="polite"
@@ -1423,19 +1485,59 @@ export default function App() {
                 </div>
               ))}
             </div>
-          ) : visibleSpots.length > 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:mt-8 sm:gap-6 md:grid-cols-3">
-              {visibleSpots.map((spot) => (
-                <SpotCard
-                  key={spot.id}
-                  spot={spot}
-                  isFeatured={featuredSpotId === spot.id}
-                  isSaved={savedSpotIds.includes(spot.id)}
-                  onSelect={(item) => setActiveDetailSpot(item)}
-                  onToggleSave={handleToggleSave}
-                  onDeleteCustom={handleDeleteCustomSpot}
-                />
-              ))}
+          ) : displayedSpots.length > 0 ? (
+            <>
+              <div className="mt-5 grid grid-cols-1 gap-5 sm:mt-6 sm:gap-6 md:grid-cols-3">
+                {displayedSpots.map((spot) => (
+                  <SpotCard
+                    key={spot.id}
+                    spot={spot}
+                    isFeatured={featuredSpotId === spot.id}
+                    isSaved={savedSpotIds.includes(spot.id)}
+                    onSelect={(item) => setActiveDetailSpot(item)}
+                    onToggleSave={handleToggleSave}
+                    onDeleteCustom={handleDeleteCustomSpot}
+                  />
+                ))}
+              </div>
+
+              {filteredVisibleSpots.length > displayedSpots.length && (
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleSpotLimit((prev) => prev + 12)}
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                      isRainyMode
+                        ? 'border-[#3B5B8C]/30 bg-white text-[#3B5B8C] hover:bg-[#3B5B8C]/6 focus-visible:ring-[#3B5B8C]'
+                        : 'border-[#0F766E]/30 bg-white text-[#0F766E] hover:bg-[#0F766E]/6 focus-visible:ring-[#0F766E]'
+                    }`}
+                  >
+                    <span>
+                      顯示更多景點（還有 {filteredVisibleSpots.length - displayedSpots.length} 個）
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleSpotLimit(filteredVisibleSpots.length)}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                  >
+                    展開全部 {filteredVisibleSpots.length} 個
+                  </button>
+                </div>
+              )}
+            </>
+          ) : spotSearchQuery.trim() ? (
+            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white/80 px-6 py-12 text-center sm:mt-8">
+              <p className="text-sm font-medium text-slate-700">
+                找不到符合「{spotSearchQuery.trim()}」的{currentCity.name}景點
+              </p>
+              <button
+                type="button"
+                onClick={() => setSpotSearchQuery('')}
+                className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                清除搜尋條件
+              </button>
             </div>
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white/80 px-6 py-12 text-center sm:mt-8">

@@ -66,6 +66,8 @@ export function SpotDetailModal({
         <div className="relative aspect-[16/10] w-full">
           <SpotImage
             src={spot.imageUrl}
+            fallbackSrc={spot.fallbackImageUrl}
+            imageSource={spot.imageSource}
             alt={spot.imageAlt}
             title={spot.name}
             mode={spot.mode}
