@@ -49,6 +49,9 @@ export interface SpotItem {
   nearbyFood: string;
   imageUrl: string;
   imageAlt: string;
+  fallbackImageUrl?: string;
+  imageSource?: string;
+  isCurated?: boolean;
   isCustom?: boolean;
 }
 

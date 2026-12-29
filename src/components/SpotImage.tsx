@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CloudRain, Sun } from 'lucide-react';
 import type { WeatherMode } from '../data/taiwanSpots';
-import { resolveAssetUrl } from '../utils/spots';
+import { isExternalImageUrl, resolveAssetUrl } from '../utils/spots';
 
 interface SpotImageProps {
   src: string;
+  fallbackSrc?: string;
+  imageSource?: string;
   alt: string;
   title: string;
   mode: WeatherMode;
@@ -13,8 +15,12 @@ interface SpotImageProps {
   showIllustrationBadge?: boolean;
 }
 
+type ImageStage = 'primary' | 'fallback' | 'placeholder';
+
 export function SpotImage({
   src,
+  fallbackSrc,
+  imageSource,
   alt,
   title,
   mode,
@@ -22,9 +28,18 @@ export function SpotImage({
   imgClassName = '',
   showIllustrationBadge = true,
 }: SpotImageProps) {
-  const [hasError, setHasError] = useState(false);
+  const [stage, setStage] = useState<ImageStage>('primary');
 
-  if (hasError) {
+  useEffect(() => {
+    setStage(src ? 'primary' : fallbackSrc ? 'fallback' : 'placeholder');
+  }, [src, fallbackSrc]);
+
+  const resolvedPrimary = resolveAssetUrl(src);
+  const resolvedFallback = fallbackSrc ? resolveAssetUrl(fallbackSrc) : '';
+  const activeSrc =
+    stage === 'primary' ? resolvedPrimary : stage === 'fallback' ? resolvedFallback : '';
+
+  if (stage === 'placeholder' || !activeSrc) {
     return (
       <div
         className={`flex flex-col items-center justify-center gap-3 px-6 text-center ${
@@ -45,14 +60,34 @@ export function SpotImage({
     );
   }
 
+  const isShowingRealPhoto = stage === 'primary' && isExternalImageUrl(src);
+  const badgeText = isShowingRealPhoto
+    ? imageSource
+      ? `實景 · ${imageSource}`
+      : '實景照片'
+    : '情境示意圖';
+
+  const handleImageError = () => {
+    if (
+      stage === 'primary' &&
+      resolvedFallback &&
+      resolvedFallback !== resolvedPrimary
+    ) {
+      setStage('fallback');
+      return;
+    }
+    setStage('placeholder');
+  };
+
   return (
     <div className={`relative overflow-hidden bg-slate-100 ${className}`}>
       <img
-        src={resolveAssetUrl(src)}
+        src={activeSrc}
         alt={alt}
         referrerPolicy="no-referrer"
         loading="lazy"
-        onError={() => setHasError(true)}
+        decoding="async"
+        onError={handleImageError}
         className={`h-full w-full object-cover transition-transform duration-300 ease-out ${imgClassName}`}
       />
       {showIllustrationBadge && (
@@ -61,8 +96,12 @@ export function SpotImage({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/35 via-slate-950/10 to-transparent"
           />
-          <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-slate-900/45 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white/95 backdrop-blur-[3px]">
-            情境示意圖
+          <span
+            className={`pointer-events-none absolute bottom-2.5 left-2.5 rounded-full px-2 py-0.5 text-[10px] font-medium tracking-wide text-white/95 backdrop-blur-[3px] ${
+              isShowingRealPhoto ? 'bg-emerald-950/55' : 'bg-slate-900/45'
+            }`}
+          >
+            {badgeText}
           </span>
         </>
       )}

@@ -30,6 +30,7 @@ from scripts.spots_parts.south import get_south_spots
 
 OUTPUT_PATH = PROJECT_ROOT / "public" / "spots.json"
 WEATHER_PATH = PROJECT_ROOT / "public" / "weather.json"
+WEATHER_V2_PATH = PROJECT_ROOT / "public" / "weather_v2.json"
 TAIWAN_TZ = timezone(timedelta(hours=8))
 
 EXPECTED_CITY_COUNT = 22
@@ -69,7 +70,32 @@ def normalize_city_name(name: str) -> str:
     return name.strip().replace("台", "臺")
 
 
-def validate_spots(spots: list[dict[str, Any]]) -> None:
+def is_external_url(url: str) -> bool:
+    lowered = url.strip().lower()
+    return lowered.startswith("https://") or lowered.startswith("http://")
+
+
+def build_curated_spots() -> list[dict[str, Any]]:
+    """Return the 440 curated editorial spots across all 22 Taiwan cities."""
+    spots: list[dict[str, Any]] = [
+        *get_north_spots(),
+        *get_central_spots(),
+        *get_south_spots(),
+        *get_east_spots(),
+        *get_islands_spots(),
+    ]
+    for spot in spots:
+        spot.setdefault("fallbackImageUrl", spot["imageUrl"])
+        spot.setdefault("isCurated", True)
+    return spots
+
+
+def validate_spots(
+    spots: list[dict[str, Any]],
+    *,
+    exact_curated_only: bool = True,
+    min_total: int | None = None,
+) -> None:
     expected_city_ids = [spec["id"] for spec in CITY_SPECS]
     seen_ids: set[str] = set()
     names_by_city: dict[str, set[str]] = defaultdict(set)
@@ -96,9 +122,22 @@ def validate_spots(spots: list[dict[str, Any]]) -> None:
             raise ValueError(f"縣市 {city_id} 出現重複景點名稱：{name_key}")
         names_by_city[city_id].add(name_key)
 
-        image_rel = spot["imageUrl"].lstrip("./").lstrip("/")
-        if not (PROJECT_ROOT / "public" / image_rel).exists():
-            raise ValueError(f"景點 {spot_id} 圖片不存在於 public/：{image_rel}")
+        image_url = spot["imageUrl"].strip()
+        if is_external_url(image_url):
+            fallback_url = spot.get("fallbackImageUrl")
+            if not isinstance(fallback_url, str) or not fallback_url.strip():
+                raise ValueError(
+                    f"景點 {spot_id} 使用外部圖片網址，必須提供本機 fallbackImageUrl"
+                )
+            fallback_rel = fallback_url.strip().lstrip("./").lstrip("/")
+            if not (PROJECT_ROOT / "public" / fallback_rel).exists():
+                raise ValueError(
+                    f"景點 {spot_id} 的 fallbackImageUrl 不存在於 public/：{fallback_rel}"
+                )
+        else:
+            image_rel = image_url.lstrip("./").lstrip("/")
+            if not (PROJECT_ROOT / "public" / image_rel).exists():
+                raise ValueError(f"景點 {spot_id} 圖片不存在於 public/：{image_rel}")
 
         counts[city_id][mode] += 1
 
@@ -114,43 +153,48 @@ def validate_spots(spots: list[dict[str, Any]]) -> None:
         cid = spec["id"]
         out_count = counts[cid]["outdoor"]
         in_count = counts[cid]["indoor"]
-        if out_count != EXPECTED_PER_MODE or in_count != EXPECTED_PER_MODE:
-            raise ValueError(
-                f"{spec['name']} ({cid}) 數量不符：戶外 {out_count}、室內 {in_count}（預期各 {EXPECTED_PER_MODE}）"
-            )
+        if exact_curated_only:
+            if out_count != EXPECTED_PER_MODE or in_count != EXPECTED_PER_MODE:
+                raise ValueError(
+                    f"{spec['name']} ({cid}) 數量不符：戶外 {out_count}、室內 {in_count}（預期各 {EXPECTED_PER_MODE}）"
+                )
+        else:
+            if out_count < EXPECTED_PER_MODE or in_count < EXPECTED_PER_MODE:
+                raise ValueError(
+                    f"{spec['name']} ({cid}) 數量不足：戶外 {out_count}、室內 {in_count}（每模式至少需 {EXPECTED_PER_MODE}）"
+                )
 
-    if len(spots) != EXPECTED_TOTAL:
+    if exact_curated_only and len(spots) != EXPECTED_TOTAL:
         raise ValueError(f"總景點數為 {len(spots)}，預期應為 {EXPECTED_TOTAL}")
+    if min_total is not None and len(spots) < min_total:
+        raise ValueError(f"總景點數為 {len(spots)}，低於最低門檻 {min_total}")
 
-    if WEATHER_PATH.exists():
-        weather_data = json.loads(WEATHER_PATH.read_text(encoding="utf-8"))
+    weather_check_path = WEATHER_V2_PATH if WEATHER_V2_PATH.exists() else WEATHER_PATH
+    if weather_check_path.exists():
+        weather_data = json.loads(weather_check_path.read_text(encoding="utf-8"))
         weather_cities = {
             normalize_city_name(name) for name in (weather_data.get("cities") or {}).keys()
         }
         spot_cities = {normalize_city_name(spec["name"]) for spec in CITY_SPECS}
         unmatched = spot_cities - weather_cities
         if unmatched:
-            raise ValueError(f"以下縣市無法對應 public/weather.json：{', '.join(sorted(unmatched))}")
+            raise ValueError(
+                f"以下縣市無法對應 {weather_check_path.name}：{', '.join(sorted(unmatched))}"
+            )
 
 
 def main() -> int:
     configure_console_encoding()
 
-    spots: list[dict[str, Any]] = [
-        *get_north_spots(),
-        *get_central_spots(),
-        *get_south_spots(),
-        *get_east_spots(),
-        *get_islands_spots(),
-    ]
-
-    validate_spots(spots)
+    spots = build_curated_spots()
+    validate_spots(spots, exact_curated_only=True)
 
     dataset = {
         "updatedAt": datetime.now(TAIWAN_TZ).isoformat(timespec="seconds"),
         "totalCities": EXPECTED_CITY_COUNT,
         "totalSpots": len(spots),
         "spotsPerMode": EXPECTED_PER_MODE,
+        "realPhotoCount": 0,
         "spots": spots,
     }
 
@@ -162,7 +206,7 @@ def main() -> int:
     print(f"成功產出 {OUTPUT_PATH}")
     print(
         f"驗證通過：{dataset['totalCities']} 個縣市 × "
-        f"(10 晴天戶外 + 10 雨天室內) = 共 {dataset['totalSpots']} 個真實景點"
+        f"(10 晴天戶外 + 10 雨天室內) = 共 {dataset['totalSpots']} 個精選景點"
     )
     return 0
 

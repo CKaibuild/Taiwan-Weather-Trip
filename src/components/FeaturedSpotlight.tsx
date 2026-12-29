@@ -57,6 +57,8 @@ export function FeaturedSpotlight({
         <div className="relative aspect-[16/10] sm:aspect-[4/3] lg:col-span-5 lg:aspect-auto lg:h-full">
           <SpotImage
             src={spot.imageUrl}
+            fallbackSrc={spot.fallbackImageUrl}
+            imageSource={spot.imageSource}
             alt={spot.imageAlt}
             title={spot.name}
             mode={spot.mode}
